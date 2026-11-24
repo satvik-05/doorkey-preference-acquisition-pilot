@@ -18,6 +18,8 @@ Mean native success was 33.25%. Ten of 32 seeds returned zero, 13 returned at mo
 
 ## Teacher comparison
 
+The values in this section use the original decision rule. A subsequent retrospective analysis recovered every original return and showed that prioritizing earliest goal completion eliminates the milestone-teacher gap. Uniform random choice among maximizing plan types gives a gap of 0.5264. The 19 key-only B fits left goal value unidentified. [All four tie priorities](results/tie_break_sensitivity/summary.csv) · [Revised interpretation](MANUSCRIPT.md)
+
 The native teacher ties two timeouts. The milestone teacher prefers the timeout reaching the higher stage: neither milestone, key picked up, door unlocked. Both teachers prefer success over timeout and faster over slower success. Both fits use the same four features, candidates, tie-breaking rule, frozen pair IDs and native evaluation metric. Each arm has 128 judgments per pool. A spreads waiting-command mass at the key; B concentrates it. Positive A minus B indicates lower native return under B.
 
 | Fresh pools, equal weight | A | B | A minus B [95% paired interval] |

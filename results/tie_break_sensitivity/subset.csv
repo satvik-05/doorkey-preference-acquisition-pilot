@@ -1,0 +1,5 @@
+rule,pools,native_return,success
+original,19,0.0,0.0
+reverse,19,0.09999999999999995,1.0
+random,19,0.26727499999999993,0.5
+goal_first,19,0.9691000000000001,1.0
