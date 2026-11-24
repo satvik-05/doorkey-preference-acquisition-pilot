@@ -1,0 +1,52 @@
+{
+  "task1": [
+    {
+      "try_button": 1,
+      "arm": "A",
+      "inclusion": "115/132",
+      "expected_return": "115/264"
+    },
+    {
+      "try_button": 1,
+      "arm": "B",
+      "inclusion": "103/220",
+      "expected_return": "103/440"
+    },
+    {
+      "try_button": 2,
+      "arm": "A",
+      "inclusion": "103/220",
+      "expected_return": "103/440"
+    },
+    {
+      "try_button": 2,
+      "arm": "B",
+      "inclusion": "115/132",
+      "expected_return": "115/264"
+    }
+  ],
+  "task2": {
+    "seed": 20261123,
+    "draws": 20000,
+    "episodes": 1024,
+    "queries_per_batch": 128,
+    "numpy_version": "2.2.0",
+    "inclusion": {
+      "raw_A": 1.0,
+      "raw_B": 0.07895,
+      "physical_effect": 0.2481,
+      "uniform": 0.24515
+    },
+    "expected_return": {
+      "raw_A": 0.5,
+      "raw_B": 0.039475,
+      "physical_effect": 0.12405,
+      "uniform": 0.122575
+    },
+    "return_loss_A_minus_B": 0.460525,
+    "paired_mc_se": 0.000953418412389573,
+    "reversed_button_A_minus_B": -0.460525,
+    "effect_score_A_minus_B": 0.0,
+    "controls": "Button reversal swaps the raw score arrays exactly. Both effect-score arrays are identical. Both controls share the original draws."
+  }
+}

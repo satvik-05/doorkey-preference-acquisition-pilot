@@ -1,0 +1,44 @@
+{
+  "103": {
+    "A": {
+      "common_non_ties": 41,
+      "completion_non_ties": 21
+    },
+    "B": {
+      "common_non_ties": 41,
+      "completion_non_ties": 19
+    },
+    "uniform": {
+      "common_non_ties": 41,
+      "completion_non_ties": 11
+    }
+  },
+  "211": {
+    "A": {
+      "common_non_ties": 3,
+      "completion_non_ties": 2
+    },
+    "B": {
+      "common_non_ties": 3,
+      "completion_non_ties": 4
+    },
+    "uniform": {
+      "common_non_ties": 3,
+      "completion_non_ties": 2
+    }
+  },
+  "307": {
+    "A": {
+      "common_non_ties": 59,
+      "completion_non_ties": 27
+    },
+    "B": {
+      "common_non_ties": 59,
+      "completion_non_ties": 29
+    },
+    "uniform": {
+      "common_non_ties": 59,
+      "completion_non_ties": 19
+    }
+  }
+}

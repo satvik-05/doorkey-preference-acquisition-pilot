@@ -1,0 +1,26 @@
+{
+  "pools": [
+    700,
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707,
+    708,
+    709,
+    710,
+    711
+  ],
+  "manifest": "024f0f333d8ef1a7ce928d1b09fde3bc26302f6568fa6dff7b5c09bf0ce629cf",
+  "protocol": "3076c3b74d20d8635695382a4da022850ef29eef8694779422ecb746608859b3",
+  "sources": {
+    "bottleneck_planning.py": "a68259b5aaa70f7a8ac7ece51bcd6a046eeed7f48392e252687fd628e3945d18",
+    "bottleneck_learning.py": "43ab11c591e13f610eaeda9a7db00bae5aadda5647d76ed407f242613017209a",
+    "bottleneck_rollouts.py": "83915da8db08ffc55a3f914eefcf9030e6bf050a60d937eba0e68812cd5129fb",
+    "h6_env.py": "4a2193f37ba8d00f862ecdcaded4fde1a67f3264be8a2a8da6f9b4a3a8500ec8",
+    "h6_run.py": "285d576c05a4e22aedf2d73d2d215d1ce870309bea06db58c2369a661cd23c3a",
+    "query_audit_v6.py": "e5dc5b9d5ee390203ba29595f9b67c878668049449738eaba160c9240162fc51"
+  }
+}

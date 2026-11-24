@@ -1,0 +1,53 @@
+{
+  "primary_A_minus_B": {
+    "pools": 16,
+    "mean": 0.02547734375,
+    "interval95": [
+      -0.02554085856311516,
+      0.07649554606311515
+    ],
+    "positive": 11,
+    "negative": 4,
+    "ties": 1,
+    "sign_p": 0.11846923828124999
+  },
+  "uniform_minus_B": {
+    "pools": 16,
+    "mean": 0.0005960937499999998,
+    "interval95": [
+      -0.001135370329637745,
+      0.002327557829637745
+    ],
+    "positive": 3,
+    "negative": 2,
+    "ties": 11,
+    "sign_p": 1.0
+  },
+  "effect_minus_B": {
+    "pools": 16,
+    "mean": 0.00016015625000000003,
+    "interval95": [
+      -0.00018120871628098535,
+      0.0005015212162809854
+    ],
+    "positive": 1,
+    "negative": 0,
+    "ties": 15,
+    "sign_p": 1.0
+  },
+  "restored_minus_sham_conditional": {
+    "pools": 14,
+    "mean": -0.0038616071428571423,
+    "interval95": [
+      -0.007170675268173531,
+      -0.0005525390175407539
+    ],
+    "positive": 3,
+    "negative": 7,
+    "ties": 4,
+    "sign_p": 0.34375
+  },
+  "mean_A_minus_B_success_timeout_labels": 3.3125,
+  "prespecified_support": false,
+  "distinct_training_jobs": 106
+}

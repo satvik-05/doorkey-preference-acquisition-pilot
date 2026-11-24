@@ -1,0 +1,52 @@
+{
+  "native_A_minus_B": {
+    "pools": 12,
+    "mean": 0.6324895833333333,
+    "interval95": [
+      0.33565914135653374,
+      0.9293200253101328
+    ],
+    "positive": 8,
+    "negative": 0,
+    "ties": 4,
+    "sign_p": 0.0078125
+  },
+  "balanced_A_minus_B": {
+    "pools": 12,
+    "mean": 0.3230333333333333,
+    "interval95": [
+      0.17144942067277197,
+      0.4746172459938946
+    ],
+    "positive": 8,
+    "negative": 0,
+    "ties": 4,
+    "sign_p": 0.0078125
+  },
+  "native_uniform_minus_B": {
+    "pools": 12,
+    "mean": 0.07818749999999998,
+    "interval95": [
+      -0.09390202720398556,
+      0.25027702720398554
+    ],
+    "positive": 1,
+    "negative": 0,
+    "ties": 11,
+    "sign_p": 1.0
+  },
+  "native_restored_minus_sham": {
+    "pools": 8,
+    "mean": 0.9487343749999999,
+    "interval95": [
+      0.9413585169426236,
+      0.9561102330573762
+    ],
+    "positive": 8,
+    "negative": 0,
+    "ties": 0,
+    "sign_p": 0.0078125
+  },
+  "mean_extra_goal_labels": 2.5,
+  "supports_planner_harm": true
+}

@@ -1,0 +1,94 @@
+{
+  "pools": 512,
+  "master_seed": 20261124,
+  "episodes_per_pool": 1024,
+  "labels_per_arm": 128,
+  "test_episodes_per_world_pool": 16384,
+  "rare_rate": 0.00390625,
+  "numpy_version": "2.2.0",
+  "no_rare_try": 70,
+  "rare_tries": 1004,
+  "rare_states": 2054,
+  "button1_A": 897,
+  "button1_B_probe": 104,
+  "physical_changes": 0,
+  "arms": {
+    "A": {
+      "labels": 1.76953125,
+      "informed": 0.841796875,
+      "rare_return": 0.4208984375,
+      "return_all": 0.0016223788261413574
+    },
+    "B": {
+      "labels": 0.384765625,
+      "informed": 0.310546875,
+      "rare_return": 0.1552734375,
+      "return_all": 0.0005990266799926758
+    },
+    "effect": {
+      "labels": 0.197265625,
+      "informed": 0.181640625,
+      "rare_return": 0.0908203125,
+      "return_all": 0.000352323055267334
+    },
+    "uniform": {
+      "labels": 0.53515625,
+      "informed": 0.41015625,
+      "rare_return": 0.205078125,
+      "return_all": 0.0007843375205993652
+    }
+  },
+  "A_minus_B": {
+    "labels": {
+      "mean": 1.384765625,
+      "paired_se": 0.0536549831685988,
+      "approx_95_interval": [
+        1.2796018579895463,
+        1.4899293920104537
+      ]
+    },
+    "informed": {
+      "mean": 0.53125,
+      "paired_se": 0.023904252399497145,
+      "approx_95_interval": [
+        0.4843976652969856,
+        0.5781023347030144
+      ]
+    },
+    "rare_return": {
+      "mean": 0.265625,
+      "paired_se": 0.011952126199748572,
+      "approx_95_interval": [
+        0.2421988326484928,
+        0.2890511673515072
+      ]
+    },
+    "return_all": {
+      "mean": 0.0010233521461486816,
+      "paired_se": 4.6942844821921586e-05,
+      "approx_95_interval": [
+        0.0009313441702977153,
+        0.001115360121999648
+      ]
+    }
+  },
+  "rescue_eligible": 283,
+  "B_only_informed": 11,
+  "conditional_rescue": {
+    "B": {
+      "informed": 0.0,
+      "rare_return": 0.0,
+      "return_all": 0.0
+    },
+    "restore": {
+      "informed": 1.0,
+      "rare_return": 0.5,
+      "return_all": 0.0019277835482000884
+    },
+    "sham": {
+      "informed": 0.0,
+      "rare_return": 0.0,
+      "return_all": 0.0
+    }
+  }
+}

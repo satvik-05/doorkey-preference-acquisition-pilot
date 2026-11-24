@@ -1,0 +1,162 @@
+[
+  {
+    "pool": 0,
+    "episodes": 1024,
+    "steps": 368305,
+    "command_changes": 263152,
+    "picked_key": 81,
+    "unlocked": 3,
+    "successes": 2,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 1,
+    "episodes": 1024,
+    "steps": 368385,
+    "command_changes": 263744,
+    "picked_key": 88,
+    "unlocked": 3,
+    "successes": 3,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 2,
+    "episodes": 1024,
+    "steps": 368078,
+    "command_changes": 263014,
+    "picked_key": 87,
+    "unlocked": 4,
+    "successes": 3,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 3,
+    "episodes": 1024,
+    "steps": 368364,
+    "command_changes": 261878,
+    "picked_key": 99,
+    "unlocked": 3,
+    "successes": 3,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 4,
+    "episodes": 1024,
+    "steps": 368208,
+    "command_changes": 263743,
+    "picked_key": 79,
+    "unlocked": 3,
+    "successes": 3,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 5,
+    "episodes": 1024,
+    "steps": 367585,
+    "command_changes": 262006,
+    "picked_key": 86,
+    "unlocked": 8,
+    "successes": 8,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 6,
+    "episodes": 1024,
+    "steps": 368025,
+    "command_changes": 263015,
+    "picked_key": 83,
+    "unlocked": 3,
+    "successes": 3,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 7,
+    "episodes": 1024,
+    "steps": 367550,
+    "command_changes": 263045,
+    "picked_key": 78,
+    "unlocked": 9,
+    "successes": 9,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 8,
+    "episodes": 1024,
+    "steps": 368425,
+    "command_changes": 262653,
+    "picked_key": 87,
+    "unlocked": 2,
+    "successes": 2,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 9,
+    "episodes": 1024,
+    "steps": 368516,
+    "command_changes": 263669,
+    "picked_key": 82,
+    "unlocked": 2,
+    "successes": 2,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 10,
+    "episodes": 1024,
+    "steps": 368024,
+    "command_changes": 262599,
+    "picked_key": 82,
+    "unlocked": 5,
+    "successes": 5,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 11,
+    "episodes": 1024,
+    "steps": 368635,
+    "command_changes": 261495,
+    "picked_key": 99,
+    "unlocked": 3,
+    "successes": 2,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 12,
+    "episodes": 1024,
+    "steps": 368103,
+    "command_changes": 263528,
+    "picked_key": 82,
+    "unlocked": 5,
+    "successes": 5,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 13,
+    "episodes": 1024,
+    "steps": 368123,
+    "command_changes": 262473,
+    "picked_key": 89,
+    "unlocked": 5,
+    "successes": 3,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 14,
+    "episodes": 1024,
+    "steps": 368496,
+    "command_changes": 261735,
+    "picked_key": 98,
+    "unlocked": 3,
+    "successes": 3,
+    "transition_mismatches": 0
+  },
+  {
+    "pool": 15,
+    "episodes": 1024,
+    "steps": 368156,
+    "command_changes": 262839,
+    "picked_key": 89,
+    "unlocked": 3,
+    "successes": 3,
+    "transition_mismatches": 0
+  }
+]

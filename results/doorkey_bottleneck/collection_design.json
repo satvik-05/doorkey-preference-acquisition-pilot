@@ -1,0 +1,14 @@
+{
+  "master": 1147931,
+  "pools": 16,
+  "n": 1024,
+  "attempt": 0.000244140625,
+  "concentration": 0.999,
+  "protocol": "b3ea451b5d51d1a16c74270a4156a9a1f7418ef3af14565c7cc3684c7637f568",
+  "manifest": "024f0f333d8ef1a7ce928d1b09fde3bc26302f6568fa6dff7b5c09bf0ce629cf",
+  "sources": {
+    "bottleneck_rollouts.py": "83915da8db08ffc55a3f914eefcf9030e6bf050a60d937eba0e68812cd5129fb",
+    "h6_env.py": "4a2193f37ba8d00f862ecdcaded4fde1a67f3264be8a2a8da6f9b4a3a8500ec8",
+    "h6_run.py": "285d576c05a4e22aedf2d73d2d215d1ce870309bea06db58c2369a661cd23c3a"
+  }
+}

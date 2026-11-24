@@ -1,0 +1,37 @@
+{
+  "source_manifest": "024f0f333d8ef1a7ce928d1b09fde3bc26302f6568fa6dff7b5c09bf0ce629cf",
+  "query_key": 9632,
+  "offsets": [
+    101000,
+    201000,
+    301000
+  ],
+  "dependencies": {
+    "minigrid": "2.3.1",
+    "gymnasium": "1.1.1",
+    "torch": "2.8.0",
+    "numpy": "2.2.0",
+    "scipy": "1.15.2"
+  },
+  "seeds": [
+    103,
+    211,
+    307
+  ],
+  "common": 96,
+  "completion": 32,
+  "ppo_steps": 100000,
+  "scores": {
+    "103": "c6cfa4befcbe57295468dc5ed9c531c847b42aeaa51a109eba46b08e6591e105",
+    "211": "38294d7d84b29ff2ea63ffc8af734f03b2b47d48f8f366307cdc34ea65ef268c",
+    "307": "171a09e1dbda8df3dad8f877455cbb8dc9050755ea8e79b38b589cedadc25850"
+  },
+  "code": {
+    "full_episode_completion.py": "d7782fcb8f945ea0aaa5a4a902736de81ce7a4079ce3894a185b01bee17e07be",
+    "query_audit_v6.py": "e5dc5b9d5ee390203ba29595f9b67c878668049449738eaba160c9240162fc51",
+    "repair_ppo.py": "c30888245fd42bf679fc094bf372f641fe1e28da97b84d7bfe8851be4bb34872",
+    "h6_run.py": "285d576c05a4e22aedf2d73d2d215d1ce870309bea06db58c2369a661cd23c3a",
+    "h6_env.py": "4a2193f37ba8d00f862ecdcaded4fde1a67f3264be8a2a8da6f9b4a3a8500ec8",
+    "diagnose_v1.py": "bc2f2b92fafd41a1ad970791a808097f64a0b1a3cd83abc250d7e4bb301f13dd"
+  }
+}

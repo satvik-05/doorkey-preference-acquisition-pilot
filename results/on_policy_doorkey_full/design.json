@@ -1,0 +1,30 @@
+{
+  "master": 723810,
+  "episodes": 1024,
+  "protocol": "17bdf1fe1df88365668c2c3783702a945f1554a228c64d1570b2449f3ecf91f1",
+  "manifest": "024f0f333d8ef1a7ce928d1b09fde3bc26302f6568fa6dff7b5c09bf0ce629cf",
+  "checkpoints": {
+    "103_2": "0e62f7e0666127e729ae379ccf9eac130f52d167be2a09eda5480aa859df51a7",
+    "103_4": "33d497f076bedaa70748824b73b6935ab9ca884d5ffc7ab1b7529fc978b034e6",
+    "211_2": "49df4a62e901a786697625ccac76942d87e7ed50b21354f45d8fc65c430798f5",
+    "211_4": "95151290cfba4a778f8b179392ee73494f0bac474b0037a931ebe6c2d69d4679",
+    "307_2": "04c42057cf72a5d72c6d5e71a1d28c3d0528c20db5b09ddf04570b15706e0cb7",
+    "307_4": "9475a9544ed9128e45a08b97bc1670c82df187bcebe23cef2c2b1610ea2a0548"
+  },
+  "code": {
+    "on_policy_doorkey.py": "bfc776e75bf663d245ec458b6201205194461d820cb5a691e3b2fbce1016b4e7",
+    "full_episode_completion.py": "d7782fcb8f945ea0aaa5a4a902736de81ce7a4079ce3894a185b01bee17e07be",
+    "h6_env.py": "4a2193f37ba8d00f862ecdcaded4fde1a67f3264be8a2a8da6f9b4a3a8500ec8",
+    "h6_run.py": "285d576c05a4e22aedf2d73d2d215d1ce870309bea06db58c2369a661cd23c3a",
+    "repair_ppo.py": "c30888245fd42bf679fc094bf372f641fe1e28da97b84d7bfe8851be4bb34872",
+    "query_audit_v6.py": "e5dc5b9d5ee390203ba29595f9b67c878668049449738eaba160c9240162fc51",
+    "diagnose_v1.py": "bc2f2b92fafd41a1ad970791a808097f64a0b1a3cd83abc250d7e4bb301f13dd"
+  },
+  "versions": {
+    "minigrid": "2.3.1",
+    "gymnasium": "1.1.1",
+    "torch": "2.8.0",
+    "numpy": "2.2.0",
+    "scipy": "1.15.2"
+  }
+}

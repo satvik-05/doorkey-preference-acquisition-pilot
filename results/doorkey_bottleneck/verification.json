@@ -1,0 +1,8 @@
+{
+  "checked_pools": 16,
+  "checked_log_steps": 5890978,
+  "maximum_log_error": 1.7763568394002505e-15,
+  "independent_native_episodes": 1024,
+  "checked_arm_evaluations": 184,
+  "all_primary_statistics_reproduced": true
+}

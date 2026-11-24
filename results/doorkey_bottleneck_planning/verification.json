@@ -1,0 +1,8 @@
+{
+  "pools": 12,
+  "checked_full_episode_pairs": 12288,
+  "checked_log_steps": 4418850,
+  "largest_log_probability_error": 1.7763568394002505e-15,
+  "independently_rerun_heldout_episodes": 330,
+  "all_paired_statistics_reproduced": true
+}

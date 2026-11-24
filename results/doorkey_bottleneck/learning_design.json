@@ -1,0 +1,21 @@
+{
+  "collection": "8d112797906f7976b6068e60e6d5b593928bfae50d27c71938040f1c610ccad8",
+  "labels": 128,
+  "repeats": 2,
+  "sources": {
+    "bottleneck_learning.py": "43ab11c591e13f610eaeda9a7db00bae5aadda5647d76ed407f242613017209a",
+    "h6_run.py": "285d576c05a4e22aedf2d73d2d215d1ce870309bea06db58c2369a661cd23c3a",
+    "h6_env.py": "4a2193f37ba8d00f862ecdcaded4fde1a67f3264be8a2a8da6f9b4a3a8500ec8",
+    "query_audit_v6.py": "e5dc5b9d5ee390203ba29595f9b67c878668049449738eaba160c9240162fc51",
+    "repair_ppo.py": "c30888245fd42bf679fc094bf372f641fe1e28da97b84d7bfe8851be4bb34872",
+    "diagnose_v1.py": "bc2f2b92fafd41a1ad970791a808097f64a0b1a3cd83abc250d7e4bb301f13dd",
+    "full_episode_completion.py": "d7782fcb8f945ea0aaa5a4a902736de81ce7a4079ce3894a185b01bee17e07be"
+  },
+  "versions": {
+    "minigrid": "2.3.1",
+    "gymnasium": "1.1.1",
+    "torch": "2.8.0",
+    "numpy": "2.2.0",
+    "scipy": "1.15.2"
+  }
+}

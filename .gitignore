@@ -1,0 +1,9 @@
+.validation/
+.local_validation/
+__pycache__/
+output/
+*.ipynb
+results/**/pool_*/
+results/matched_native_baseline/*/
+*.npz
+*.pt
