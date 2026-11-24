@@ -1,0 +1,4 @@
+arm,pools,strict,success_timeout,pools_with_strict,mean_return
+A,24,77,77,23,0.9289343749999999
+uniform,24,22,22,13,0.5297208333333333
+B,24,6,6,5,0.21093541666666663

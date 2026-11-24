@@ -22,6 +22,8 @@ The values in this section use the original decision rule. A subsequent retrospe
 
 Changing the zero-weight fallback in the native-teacher analysis gave A-minus-B gaps of 0.7180 for the original uniform commands, 0.7268 for timeout, 0.6518 for latest completion, 0.5665 for uniform choice among five plan types, and zero for earliest completion. One A fit and 19 B fits triggered the fallback. The acquisition comparison on the earlier 12 pools gave A minus uniform 0.5543 [0.2434, 0.8652] and uniform minus B 0.0782 [−0.0939, 0.2503]. [Native fallbacks](results/zero_fallback/summary.csv) · [Acquisition contrasts](results/zero_fallback/acquisition_contrasts.csv)
 
+The subsequent check on the 24 later pools used a newly evaluated uniform acquisition arm. A minus uniform was 0.3992 [0.1955, 0.6030], with ten wins, no losses and 14 ties (two-sided exact sign p = 0.00195). Uniform minus B was 0.3188 [0.1243, 0.5133] in the secondary comparison, with eight wins, no losses and 16 ties. The protocol was pushed before evaluating uniform. A and B had already been inspected. [Protocol](UNIFORM_REPLICATION_PROTOCOL.md) · [All pool contrasts](results/uniform_replication/contrasts.csv)
+
 The native teacher ties two timeouts. The milestone teacher prefers the timeout reaching the higher stage: neither milestone, key picked up, door unlocked. Both teachers prefer success over timeout and faster over slower success. Both fits use the same four features, candidates, tie-breaking rule, frozen pair IDs and native evaluation metric. Each arm has 128 judgments per pool. A spreads waiting-command mass at the key; B concentrates it. Positive A minus B indicates lower native return under B.
 
 | Fresh pools, equal weight | A | B | A minus B [95% paired interval] |
