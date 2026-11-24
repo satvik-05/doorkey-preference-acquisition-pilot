@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Can a policy’s choice among physically equivalent commands change which episodes receive preference feedback? In a rare-progress DoorKey task, two on-policy collectors produced identical physical episodes. One spread its waiting probability across equivalent commands (A), while the other concentrated it on one command (B). On 24 archived replay pools, ranking by command likelihood under A gave a known-dynamics planner 0.399 more mean native return than uniform acquisition at the same label budget. Uniform exceeded B by 0.319 in a secondary comparison. The three rules differed in how often a successful episode reached the teacher. If the planner defaulted to earliest success when native labels gave no guidance, the A–B return gap vanished. The large gap arose only in the most extreme tested grid cell. The PPO comparison was inconclusive, and transfer to naturally learned collectors remains open.
+Likelihood-ranked preference acquisition can change when a policy redistributes probability among commands with identical physical effects. In a rare-progress DoorKey task, two on-policy collectors generated the same physical episodes. One dispersed waiting probability across equivalent commands at the key (A), while the other concentrated it on one command (B). Across 24 replay pools, at least one success-versus-timeout comparison reached the teacher in 23 pools under A, 13 under uniform acquisition and five under B. A known-dynamics planner took a shortest route whenever it received a strict preference. Its return therefore reflected coverage and its fallback when all labels tied. In this construction, prolonged waiting at the key leaves less time to finish, so command likelihood can act as a proxy for progress. The large return gap occurred only in the most extreme tested grid cell. The PPO result was inconclusive, and transfer to proficient, naturally learned collectors remains open.
 
 ## 1. Introduction
 
@@ -12,7 +12,7 @@ Consider a DoorKey agent facing a key. It can pick up the key, attempt to walk i
 
 This is a question about access to evidence. Realigning feedback with a current policy can be valuable when a replay buffer contains outdated behavior. Here we examine a different circumstance. Even when each episode comes from the very policy used to score it, a command probability measures both the probability of a physical effect and the probability of expressing that effect with a particular command. The second component can change which episodes reach the teacher.
 
-We ask whether a command change preserves physical trajectories, changes the comparisons available to the teacher, and affects held-out return. The experiments proceeded from a checkpoint-derived intervention to a deliberately difficult collection regime, then to a follow-up on the teacher and planner. PPO must discover and execute a useful sequence under its fitted reward. The planner already knows the dynamics. These study designs support different conclusions about downstream return.
+The empirical question is whether a fixed label budget still covers successful episodes when only the probabilities of physically equivalent commands change. Uniform acquisition provides a reference because it ignores command likelihood. We first examined command probabilities from learned checkpoints, then isolated the mechanism in a task with deliberately rare progress. The known-dynamics planner makes the consequence of missing a revealing query transparent. PPO must also discover how to act under the fitted reward.
 
 ## 2. Related work
 
@@ -68,7 +68,9 @@ After inspecting the acquisition counts and some early PPO evaluations, we speci
 
 During PPO-study collection, 4,204,588 commands differed across 5,890,978 paired steps. Successor state, native reward and terminal flags agreed at every step. The median rank of a successful episode shifted from 38 under A to 1,021 under B in a list of 1,024. The same successful physical behavior was available in both arms. Under B, repeatedly choosing the dominant waiting command made timeouts highly likely under the episode scorer.
 
-**Exploratory comparison with uniform acquisition.** The A-versus-uniform contrast was added after examining the original 12 planning pools. A, uniform and B bought 34, six and four success-versus-timeout comparisons across those pools. Mean held-out planner returns were 0.9691, 0.4148 and 0.3366. Effect-only scoring also selected few successes because rare physical progress itself has low likelihood. The paired contrasts appear below alongside the later-pool check.
+**Why A can favor success.** An episode stalled at the key spends many steps issuing waiting commands. Under A, each such command carries only a fraction of the waiting probability, which lowers the episode’s mean log likelihood. Under B, most waits use one highly probable command. The score averages over steps, so episode length alone does not determine rank. The fraction of the episode spent waiting at the key matters. The engineered link between waiting and failure offers a proxy explanation for A’s advantage. We did not independently vary that link or establish that likelihood measures a comparison’s learning value.
+
+**Exploratory comparison with uniform acquisition.** The A-versus-uniform contrast was added after examining the original 12 planning pools. A, uniform and B bought 34, six and four success-versus-timeout comparisons across those pools. At least one strict preference reached 12, five and four pools, respectively. Mean held-out planner returns were 0.9691, 0.4148 and 0.3366. Effect-only scoring also selected few successes because rare physical progress itself has low likelihood. The paired contrasts appear below alongside the later-pool check.
 
 **Repeat on the later pools.** Pools 800–823 were generated independently of the original twelve. Their A and B outcomes had already been examined. Before drawing the new uniform arm, we pushed the analysis rule to the private repository. We drew one uniform batch per pool using the original matched random keys, refitted the original two-feature planner for each arm, and ran the resulting policies on the same 100 held-out layouts. All A/B query IDs, native labels and layout-level returns matched the archive. Each pool contributed one paired difference. A minus uniform was the sole primary comparison on these pools. [Dated analysis plan](UNIFORM_REPLICATION_PROTOCOL.md)
 
@@ -83,7 +85,7 @@ During PPO-study collection, 4,204,588 commands differed across 5,890,978 paired
 
 The intervals are paired 95% Student intervals for the mean. The two-sided exact sign test asks whether a non-tied pool equally often favors either arm. For the primary comparison, all ten discordant pools favored A, meeting the prespecified criterion. Uniform also beat B in all eight discordant later pools, a secondary contrast with an unadjusted p value. The corresponding original contrast had only one discordant pool.
 
-On the later draws, A, uniform and B respectively bought 77, 22 and six success-versus-timeout comparisons. These accounted for every strict label and reached 23, 13 and five pools. Mean planner returns were 0.9289, 0.5297 and 0.2109. A single strict label was enough for this planner to take a shortest route, so the number of pools that received one explains the differences in return. [Per-pool labels and returns](results/uniform_replication/per_arm.csv) · [Paired contrasts](results/uniform_replication/contrasts.csv)
+On the later draws, A, uniform and B respectively bought 77, 22 and six success-versus-timeout comparisons. These accounted for every strict label and reached 23, 13 and five pools. Coverage is the acquisition result. For this planner, a covered pool earns the shortest-route return and an uncovered pool earns its fallback return. The means of 0.9289, 0.5297 and 0.2109 are the same coverage result expressed in return units under the chosen fallback. They supply no independent evidence of a second learning effect. [Per-pool labels and returns](results/uniform_replication/per_arm.csv) · [Paired contrasts](results/uniform_replication/contrasts.csv)
 
 **Downstream return.** A bought a revealing comparison in all 12 planning pools and B did so in four. The planners performed identically in those four. In the other eight B had only ties and used the uniform-command fallback. The A-versus-B planning comparison met its prespecified criterion. The primary PPO comparison missed its criterion. Both PPO policies had low held-out success rates (6.56% under A and 0.94% under B), and the median paired return difference was 0.00256.
 
@@ -156,7 +158,28 @@ If all comparisons tie, the two teachers give identical evidence. A common fallb
 
 ## 9. Conclusion
 
-In this engineered rare-progress task, likelihood ranking enriched success comparisons when waiting probability was dispersed across equivalent commands. A’s planner-return advantage over uniform acquisition appeared in both the exploratory comparison and the prespecified analysis of the later pools. The later pools also favored uniform over the concentrated-command arm in a secondary comparison. All three rules had access to the same physical episodes. The return difference depended on what the planner did when its labels gave no guidance about the goal. With a default that already achieved earliest success, both likelihood-ranked arms earned the optimal native return. With two equally likely teachers favoring opposite outcomes, a strict preference still had value because it identified which objective to pursue. The large gap was confined to the most extreme tested grid cell. Its frequency under natural collector drift remains open.
+Likelihood ranking assigned different query priorities to the same physical behaviors when the collectors redistributed waiting probability among equivalent commands. With rare progress, strict-label coverage and mean planner return followed the order A, uniform, B in both pool sets. A’s advantage over uniform held in the prespecified later comparison. Uniform’s mean advantage over B was 0.078 on the original 12 pools and 0.319 on the later 24, where it was a secondary comparison with an unadjusted test. For the native teacher, the planner translated coverage into return according to its fallback. Defaulting to earliest success erased the gap. The checkpoint-derived test and PPO provide no clear evidence of systematic return loss under ordinary learning, and the Walker screen leaves transfer to proficient collectors open.
+
+## Analysis status and timing
+
+The unit of prespecification is the comparison. The same replay pools served different purposes. The early DoorKey protocols were recorded locally and first pushed after those experiments. Later protocol commits establish the order of the checks within the private project history.
+
+| Analysis reported in this paper | Status | When the decision was made |
+|---|---|---|
+| V1 frozen-replay pilot and repeat fits | Exploratory | Used to develop the on-policy test. |
+| Checkpoint-derived command changes on six paired pools | Prespecified | Layout split amended before collection. |
+| Bottleneck PPO, A versus B | Prespecified primary | Before generating the 16 pools. |
+| Uniform and effect-only controls, physical checks, label counts and restoration versus sham | Planned controls and diagnostics | Included in the PPO and planner protocols. The median success ranks summarize the observed draws. |
+| Known-dynamics planner, A versus B | Prespecified within a secondary study | After early PPO results, before generating the 12 planner pools. |
+| Equally weighted native and reversed teachers | Prespecified secondary diagnostic | Included in the 12-pool planner protocol. |
+| Original planner contrasts against uniform | Post hoc A versus uniform. Uniform versus B was descriptive. | Uniform acquisition was a planned control. The A-versus-uniform claim followed review. |
+| Planner identity, bounds on the recorded pools and separate analytical construction | Retrospective theory | The construction proves existence under its assumptions. |
+| Native-reward PPO calibration on 32 seeds | Prespecified follow-up | Matched design fixed before new native-reward runs. |
+| Milestone teacher, original versus later pools | Exploratory on 12 and prespecified on 24 | Endpoint and original planner priority fixed before relabeling. The 19-pool subset was identified afterward. |
+| Alternative milestone priorities and native zero-weight fallbacks | Retrospective sensitivity checks | Each rule set was committed before rescoring known fits. |
+| Progress and concentration grid, entropy weighting and permutation check | Prespecified follow-up and controls | Grid fixed before cell outcomes. Cell comparisons are descriptive. |
+| Walker segment screen | Exploratory transfer test with prespecified gate | Protocol pushed before collecting screen outcomes. |
+| Uniform acquisition on the later 24 pools | Prespecified reanalysis | A versus uniform was primary. Uniform versus B and A versus B were secondary. A and B outcomes were known before the uniform draw. |
 
 ## Reproducibility materials
 
