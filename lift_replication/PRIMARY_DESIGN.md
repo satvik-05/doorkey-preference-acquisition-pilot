@@ -36,3 +36,11 @@ The primary difference and its fixed-collector interval above remain the sole pr
 | Other relative interval crossing 0.75 | Target magnitude unresolved. Report the estimate and interval. |
 
 Inference is conditional on the selected checkpoints. Independence refers to training seeds of one pipeline with shared demonstrations, simulator and calibration rule. Report the previously inspected collector only as the pilot. Do not claim generalization to other algorithms or all trained seeds. The parametric rank simulation supplies planning scenarios.
+
+## Prelaunch implementation addendum
+
+Use record_episode.record for fresh rollouts. It writes each completed episode atomically, with its reset seed, terminal lift flag, seven per-coordinate tanh-Gaussian log densities (six arm, one gripper), executed commands, initial and post-action end-effector xyz and cube height in simulator world coordinates, and post-action bilateral grasp. The latter is a grasp indicator, not a general collision flag. Acquisition uses the summed seven-coordinate density. All motion and grasp analyses are exploratory, deferred until the confirmatory report is saved.
+
+Run seed_audit.py against the local Lift archive before training. Behavior cloning uses an offline demonstration archive and has no new training-environment reset stream. Archived demonstration-generation seeds are outside the verified local seed inventory.
+
+Calibration may inspect lift flags only to implement the locked checkpoint rule. For evaluation, release only job progress, checkpoint identity and integrity errors until all scheduled episodes are complete. Store the sorted list of three frozen seeds in selected_seeds.json, with per-episode files under SEED/POOL/EPISODE.npz. Run final_analysis.py once on the complete directory; archive its report before inspecting any telemetry. A technical failure before report generation must be documented and repaired without changing endpoints. Keep the original protocol and addendum commit IDs in the report. Abstract scope for the replication is early-stage checkpoints selected for 4–8% calibration success from three training seeds of one behavior-cloning pipeline.
