@@ -75,10 +75,23 @@ def analyze(root):
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('directory',type=Path)
-    root=ap.parse_args().directory
+    ap.add_argument('--calibration',type=Path,required=True)
+    args=ap.parse_args()
+    from seal_calibration import seal
+    archive=args.calibration/'calibration_archive'
+    if not (archive/'SHA256.json').is_file():
+        raise SystemExit('Calibration archive pending')
+    seal(args.calibration)
+    decision=json.loads((archive/'decision.json').read_text())
+    if decision['status']!='qualified' or len(decision['selected'])!=3:
+        raise SystemExit('Calibration feasibility gate failed')
+    root=args.directory
+    if json.loads((root/'selected_seeds.json').read_text())!=[s['seed'] for s in decision['selected']]:
+        raise SystemExit('Selected seeds differ from sealed calibration')
     output=root/'final_analysis.json'
     if output.exists():
         raise SystemExit('Final report already exists')
     result=analyze(root)
     with output.open('x') as f:
         json.dump(result,f,allow_nan=False,indent=2)
+

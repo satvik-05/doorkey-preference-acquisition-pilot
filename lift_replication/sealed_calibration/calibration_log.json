@@ -1,0 +1,168 @@
+[
+  {
+    "seed": 31001,
+    "checkpoint": 25,
+    "episodes": 496,
+    "lifts": 4,
+    "status": "below"
+  },
+  {
+    "seed": 31001,
+    "checkpoint": 50,
+    "episodes": 494,
+    "lifts": 2,
+    "status": "below"
+  },
+  {
+    "seed": 31001,
+    "checkpoint": 100,
+    "episodes": 512,
+    "lifts": 34,
+    "status": "qualified"
+  },
+  {
+    "seed": 31001,
+    "checkpoint": 200,
+    "status": "untested"
+  },
+  {
+    "seed": 31002,
+    "checkpoint": 25,
+    "episodes": 497,
+    "lifts": 5,
+    "status": "below"
+  },
+  {
+    "seed": 31002,
+    "checkpoint": 50,
+    "episodes": 497,
+    "lifts": 5,
+    "status": "below"
+  },
+  {
+    "seed": 31002,
+    "checkpoint": 100,
+    "episodes": 450,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31002,
+    "checkpoint": 200,
+    "episodes": 126,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31003,
+    "checkpoint": 25,
+    "episodes": 495,
+    "lifts": 3,
+    "status": "below"
+  },
+  {
+    "seed": 31003,
+    "checkpoint": 50,
+    "episodes": 496,
+    "lifts": 4,
+    "status": "below"
+  },
+  {
+    "seed": 31003,
+    "checkpoint": 100,
+    "episodes": 377,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31003,
+    "checkpoint": 200,
+    "episodes": 156,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31004,
+    "checkpoint": 25,
+    "episodes": 495,
+    "lifts": 3,
+    "status": "below"
+  },
+  {
+    "seed": 31004,
+    "checkpoint": 50,
+    "episodes": 493,
+    "lifts": 1,
+    "status": "below"
+  },
+  {
+    "seed": 31004,
+    "checkpoint": 100,
+    "episodes": 423,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31004,
+    "checkpoint": 200,
+    "episodes": 147,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31005,
+    "checkpoint": 25,
+    "episodes": 499,
+    "lifts": 7,
+    "status": "below"
+  },
+  {
+    "seed": 31005,
+    "checkpoint": 50,
+    "episodes": 502,
+    "lifts": 10,
+    "status": "below"
+  },
+  {
+    "seed": 31005,
+    "checkpoint": 100,
+    "episodes": 431,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31005,
+    "checkpoint": 200,
+    "episodes": 107,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31006,
+    "checkpoint": 25,
+    "episodes": 496,
+    "lifts": 4,
+    "status": "below"
+  },
+  {
+    "seed": 31006,
+    "checkpoint": 50,
+    "episodes": 500,
+    "lifts": 8,
+    "status": "below"
+  },
+  {
+    "seed": 31006,
+    "checkpoint": 100,
+    "episodes": 479,
+    "lifts": 41,
+    "status": "above"
+  },
+  {
+    "seed": 31006,
+    "checkpoint": 200,
+    "episodes": 145,
+    "lifts": 41,
+    "status": "above"
+  }
+]

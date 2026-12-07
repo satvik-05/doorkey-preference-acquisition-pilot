@@ -1,0 +1,38 @@
+{
+  "example": {
+    "layout": 10438,
+    "episode": 0,
+    "step": 2,
+    "state": [
+      2,
+      2,
+      3,
+      3,
+      1,
+      0,
+      1,
+      2,
+      1,
+      0,
+      2
+    ],
+    "commands": [
+      2,
+      6
+    ],
+    "classes": [
+      0,
+      1,
+      6,
+      3,
+      6,
+      6,
+      6
+    ]
+  },
+  "steps": 368305,
+  "episodes": 1024,
+  "successes": 2,
+  "max_log_residual": 0.0,
+  "max_effect_difference": 0.0
+}

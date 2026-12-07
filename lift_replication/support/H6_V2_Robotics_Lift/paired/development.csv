@@ -1,0 +1,7 @@
+family,checkpoint,successes,n,selected
+927,25,0,40,False
+927,100,2,40,True
+814,25,0,40,True
+814,100,5,40,False
+814,400,17,40,False
+814,1600,18,40,False

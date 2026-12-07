@@ -1,0 +1,14 @@
+[
+  {
+    "sign": -1,
+    "steps": 12,
+    "max_difference": 0.0,
+    "outcomes_equal": true
+  },
+  {
+    "sign": 1,
+    "steps": 12,
+    "max_difference": 0.0,
+    "outcomes_equal": true
+  }
+]

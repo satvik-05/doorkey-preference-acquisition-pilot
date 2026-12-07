@@ -1,0 +1,10 @@
+{
+  "status": "feasibility stop",
+  "selected": [
+    {
+      "seed": 31001,
+      "checkpoint": 100,
+      "sha256": "bde63e30a55a10dacf0a9a1b8fd9dac19021e42a0b34077214a3353600ac009e"
+    }
+  ]
+}

@@ -7,3 +7,5 @@ results/**/pool_*/
 results/matched_native_baseline/*/
 *.npz
 *.pt
+paper/*.log
+releases/**/*.log

@@ -1,0 +1,503 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
+\usepackage{hyperref}
+\usepackage{url}
+\hypersetup{pdfauthor={},pdftitle={Query Coverage under Equivalent Waiting Commands: A Paired DoorKey Study}}
+\newcounter{procedure}
+\newcounter{pcline}
+\newenvironment{procedure}[1]{\par\addvspace{.8em}\noindent\begin{minipage}{\columnwidth}\small
+\refstepcounter{procedure}\setcounter{pcline}{0}\hrule height .8pt\smallskip
+\textbf{Algorithm \theprocedure}\quad #1\par\smallskip\hrule\smallskip
+}{\smallskip\hrule height .6pt\end{minipage}\par\addvspace{.8em}}
+\newcommand{\pc}[2]{\stepcounter{pcline}\noindent\hangindent=1.8em
+\makebox[1.7em][r]{\scriptsize\thepcline:\;}%
+\hspace*{#1em}#2\strut\par}
+
+
+\title{Query Coverage under Equivalent Waiting Commands: A Paired DoorKey Study}
+
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+A preference learner can observe a consequential outcome only if its query selector buys a comparison containing it. We test whether likelihood ranking preserves that access when two collectors express the same physical decision using different commands. In coupled DoorKey simulations with rare progress, at least one success--timeout pair was purchased in 23 of 24 pools with dispersed waiting commands, 13 under uniform sampling and five with concentrated waiting commands. A known-dynamics planner translated this coverage into return according to its fallback policy. The large planner gap occurred only in the most extreme grid cell, shrank at 4.98\% goal frequency, and reached zero at the two higher frequencies tested. A retrospective screen on fixed-length learned-policy segments found higher mean coverage under raw likelihood than under uniform sampling. In an exploratory simulated Lift study, one informative collector showed fewer lift--timeout pairs under whole-episode likelihood than under uniform sampling. The prespecified Lift replication ended at calibration when only one of six training seeds reached the target band; the acquisition contrast remains untested on fresh collectors.
+\end{abstract}
+
+\footnotetext{OpenAI ChatGPT and Codex assisted with formulating hypotheses and experimental protocols, implementing and running experiments, analyzing results, and drafting and revising the manuscript.}
+
+\section{Introduction}
+
+Consider a DoorKey agent facing a key. It can pick up the key, attempt to walk into it, or issue the native \emph{done} command. Walking forward is blocked and \emph{done} advances the clock. In this particular state those last two commands have the same effect. If an agent spends most of an episode waiting, a recording in which it repeatedly chose its most probable waiting command can have a high average command likelihood. An episode in which it actually picked up the key, unlocked the door and reached the goal can score lower. A teacher who sees outcomes would prefer the successful episode, provided it ever appears in a query.
+
+This is a question about access to evidence. Realigning feedback with a current policy can be valuable when a replay buffer contains outdated behavior. Here we examine a different circumstance. Even when each episode comes from the very policy used to score it, a command probability measures both the probability of a physical effect and the probability of expressing that effect with a particular command. The second component can change which episodes reach the teacher.
+
+The empirical question is whether a fixed label budget still covers successful episodes when only the probabilities of physically equivalent commands change. Uniform acquisition provides a reference because it ignores command likelihood. We first examined command probabilities from learned checkpoints, then isolated the mechanism in a task with deliberately rare progress. The known-dynamics planner makes the consequence of missing a revealing query transparent. PPO must also discover how to act under the fitted reward.
+
+
+\section{Related work}
+
+PoLiCER assigns each segment a mean action log likelihood, samples by inverse rank with an adjustable exponent, and randomly pairs the selected segments. Its full online pipeline also includes critic-exploited resets \citep{policer}. We isolate the acquisition rule with exponent one. Their scoring horizon is fixed (Sec.~4.1, Eqs.~3--4). Our Lift endpoint instead concerns complete episodes whose durations depend on when a lift succeeds. DUO uses policy likelihood to prioritize candidate trajectories and incorporates uncertainty and diversity into query selection \citep{duo}. These differences limit inference about either complete algorithm.
+
+Baram et al. showed why redundant actions can make action entropy an unreliable measure of physical exploration. Hu et al. showed that queries useful for reward estimation can have little value for policy improvement. We combine these concerns in a controlled comparison that holds the physical evidence available in replay fixed and follows the effect of a command redistribution through query selection to native return. \citep{baram} \citep{hu}
+
+Tien et al. documented reward misidentification even when held-out preference predictions appear accurate. ReCouPLe uses reason-augmented preference feedback to address spurious feature dependence in the learned reward. Its intervention acts after the teacher receives a query. In our planning experiment the reward class contains the native utility, and a strict label suffices to choose an optimal route. This design lets us identify a failure earlier in the pipeline: a revealing comparison was available but never purchased. Reward misidentification remains a possible issue for the less constrained PPO pipeline. \citep{tien} \citep{recouple}
+
+
+Trajectory Transformer uses a sequence model in beam search. In the offline RL planner, likelihood guides candidate generation and predicted rewards and reward-to-go guide which sequences survive \citep{janner}. This distinction concerns planning. Our endpoint counts mixed-outcome pairs acquired from an existing replay pool. Sentinel studies runtime failure detection in manipulation, combining temporal action consistency for erratic behavior with a vision-language assessment of task progress \citep{sentinel}. Consistency across action predictions is a different measurement from the density of the action a collector executed.
+\section{Environment, intervention and feedback budget}
+
+We use the native MiniGrid DoorKey environment \citep{grid}.
+
+\textbf{Physical equivalence.} Let s include the layout, agent position and orientation, inventory, mutable door and key state, and clock. Commands are equivalent at s when stepping them gives the same successor state, immediate reward, termination and truncation flags. The deterministic simulator permits direct comparison from cloned states. Let C be the equivalence class of a logged command a. A policy assigns mass m(C | s) to the effect and conditional probability q(a | s,C) to the individual command. Its contribution to the episode score is
+
+\begin{align}
+\log\pi(a\mid s)&=\log m(C\mid s)+\log q(a\mid s,C),\\
+S_\pi(\tau)&=T^{-1}\sum_{t=0}^{T-1}\log\pi(a_t\mid s_t).
+\end{align}
+
+Matching m at every state allows the two collectors to draw a common physical effect, then execute a command drawn from their own conditional distribution. Each arm runs a separate simulator from reset until the native goal or the 360-step timeout. This coupling preserves each policy's on-policy distribution and permits a stepwise equality check. The intervention allows full command entropy to change.
+
+\textbf{Teacher.} A timeout has utility zero. Reaching the goal at step t gives utility 1 \ensuremath{-} 0.9t/360. The simulated teacher compares these utilities for two complete episodes. Two timeouts tie. Two successes tie if they finish at the same step; otherwise the faster one wins. A tie consumes one label. The fitted reward receives the pairwise judgment, with ties encoded as $1/2$. Numerical native rewards supply the oracle and the evaluation endpoint. No human labels were collected.
+
+\textbf{Acquisition.} Each bottleneck pool contains 1,024 complete episode IDs. The selector orders them by descending mean log likelihood, breaking tied scores randomly. It draws 256 distinct IDs without replacement with weight 1/r for rank r, then randomly pairs them to spend 128 labels. We couple the sampling and pairing keys across arms. Uniform acquisition gives every ID the same weight. A physical-effect control scores the logged effect using only m(C | s). Under this control the two policies must select identical IDs when given the same random keys.
+
+PoLiCER first draws $2LK$ candidate segments uniformly from replay, then uses their ranks to sample $2K$ segments for $K$ comparisons \citep{policer}. Our whole-episode experiments rank the entire fixed candidate pool. The corresponding candidate-to-selection ratios are $L=4$ for bottleneck DoorKey ($1{,}024/256$) and $L=8$ for Lift ($128/16$). This correspondence concerns pool size; PoLiCER uses fixed-length segments and includes an initial replay subsample.
+
+\section{Experimental sequence}
+
+\subsection{Checkpoint-derived command changes}
+
+An exploratory fixed-replay pilot changed the likelihood scorer and replaced 11.66--44.00\% of the selected episodes across three pools. The predicted loss of useful labels and return did not reproduce consistently. A subsequent paired on-policy experiment used three trained collector families and two fresh pools per family. A combined the 100,000-step checkpoint's effect probabilities with the 50,000-step checkpoint's within-effect command probabilities. B used the 100,000-step checkpoint throughout. Each arm bought 96 shared uniformly sampled comparisons and 32 additional selected comparisons. Across 1,683,644 paired steps, 673,288 commands differed, with zero observed successor, reward or terminal-flag mismatches. The mean held-out A minus B return was 0.00858, with an approximate 95\% interval of \ensuremath{-}0.33081 to 0.34798 conditional on these collector families. This motivated testing a specific mechanism under controlled scarcity. The later studies also changed the budget allocation, so comparisons across studies cannot isolate the effect of scarcity alone.
+
+\subsection{Primary bottleneck experiment with PPO}
+
+A route controller navigated toward the key, door and goal. At each opportunity to pick up the key or unlock the locked door it attempted progress with probability 1/4,096. Otherwise it executed an equivalent waiting command and could try again on the next step. At the key, A divided its waiting probability uniformly among equivalent commands. B assigned 99.9\% to \emph{done}. At the door both used the concentrated split. All successes and timeouts entered replay. The collector deliberately makes progress rare; its success rate is an experimental condition.
+
+We generated 16 independent pools. For each arm we fitted a regularized linear pairwise reward on whole-episode sums of transition features, then trained PPO from scratch for 100,000 steps under that reward with two matched training seeds. Each trained policy played 100 held-out episodes. We averaged repeats within each pool before computing the paired mean and 95\% Student interval across pools. The prespecified practical-harm criterion required a mean A minus B of at least 0.02, a positive lower interval endpoint and more success-versus-timeout comparisons under A.
+
+\subsection{Secondary experiment with a known-dynamics planner}
+
+After inspecting the acquisition counts and some early PPO evaluations, we specified the planner experiment before generating its 12 independent pools. It used the same collectors and budget, with a separate bank of 100 held-out layouts. The planner knows the dynamics and fits two unconstrained terminal reward coefficients by regularized pairwise logistic regression. A timeout has feature vector (0, 0). A success at t has features (1, 1 \ensuremath{-} t/360). The planner compares earliest success, latest success and timeout under the fitted utility. When all weights are zero it samples uniformly from the seven commands. Shortest routes on the evaluation layouts required 7--18 commands. We executed each chosen policy in the simulator. Native re-execution checked a fixed sample from every replay shard and every successful trajectory.
+
+
+\begin{procedure}{Couple on-policy rollouts at the physical effect}
+\pc{0}{\textbf{Input} layout bank, policies A and B, horizon $H$}
+\pc{0}{Reset two native simulators on the same drawn layout.}
+\pc{0}{\textbf{for} $t=0,\ldots,H-1$ \textbf{do}}
+\pc{1}{Partition commands by successor, reward and flags.}
+\pc{1}{Compute both policies' masses on each class.}
+\pc{1}{\textbf{assert} the class masses agree.}
+\pc{1}{Draw class $C$ from their common distribution.}
+\pc{1}{Draw $u$ uniformly; for $X\in\{A,B\}$ use $u$ to sample $a_X$ from $q_X(\cdot\mid s,C)$.}
+\pc{1}{Execute $a_X$ in simulator $X$; compare outcomes.}
+\pc{1}{\textbf{assert} equal next states, rewards and flags.}
+\pc{1}{Log commands, class and both own-policy scores.}
+\pc{1}{\textbf{if} goal or timeout \textbf{then break}}
+\pc{0}{\textbf{end for}; \textbf{return} paired paths and utility.}
+\end{procedure}
+
+\begin{procedure}{Buy comparisons from a frozen candidate pool}
+\pc{0}{\textbf{Input} $N$ candidates, scores $S_i$, budget $K$}
+\pc{0}{Draw uniform tie and partner keys for every ID.}
+\pc{0}{Draw independent race keys $e_i\sim{\rm Exp}(1)$.}
+\pc{0}{\textbf{for each} scoring arm \textbf{do}}
+\pc{1}{Rank descending $S_i$ rounded to 12 decimals; resolve equal scores by the tie keys.}
+\pc{1}{Set $w_i=1/r_i$; use $w_i=1$ for uniform.}
+\pc{1}{Keep $2K$ IDs with smallest $e_i/w_i$.}
+\pc{1}{Sort retained IDs by partner key; pair neighbors.}
+\pc{1}{Label each pair by comparing its two utilities.}
+\pc{1}{Record strict labels and success--timeout coverage.}
+\pc{0}{\textbf{end for}; \textbf{return} pairs, labels and counts.}
+\end{procedure}
+
+\section{Results}
+\subsection{Query coverage under rare progress}
+
+During PPO-study collection, 4,204,588 commands differed across 5,890,978 paired steps. Successor state, native reward and terminal flags agreed at every step. The median rank of a successful episode shifted from 38 under A to 1,021 under B in a list of 1,024. The same successful physical behavior was available in both arms. Under B, repeatedly choosing the dominant waiting command made timeouts highly likely under the episode scorer.
+
+\textbf{Why A can favor success.} An episode stalled at the key spends many steps issuing waiting commands. Under A, each such command carries only a fraction of the waiting probability, which lowers the episode's mean log likelihood. Under B, most waits use one highly probable command. The score averages over steps, so episode length alone does not determine rank. The fraction of the episode spent waiting at the key matters. The engineered link between waiting and failure offers a proxy explanation for A's advantage. We did not independently vary that link or establish that likelihood measures a comparison's learning value.
+
+\paragraph{Command-level audit.}
+We reconstructed the two components of each logged action score on the first primary pool by pool index (0). Its 1,024 episodes contain 368,305 paired decisions and two successes. From the front cell, inventory and lock flags we recovered whether each arm was at a pickup gate, an unlock gate or an ordinary route step. Using each arm's recorded command and the policy probabilities in Algorithm 1, we computed both effect log probabilities and both conditional command log probabilities. The largest absolute A--B effect-term difference was zero. The largest absolute discrepancy between a reconstructed sum and the archived command log probability was also zero at stored precision. This retrospective audit checks the score arithmetic on one complete pool.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.95\textwidth]{mechanism.pdf}
+\caption{From a physical decision to the evidence purchased. (a) Layout 10438, episode 0, before its third command. The agent faces the key directly north. A issued forward; B issued done. Both advance the clock and leave the key in place. (b) Each point is one complete paired episode in primary pool 0. The two successes are highlighted. Axes use identical ranks and the diagonal indicates agreement. (c) The count of later planner pools with any success-versus-timeout comparison at the same 128-label budget. Panels (b) and (c) use different prespecified pool banks.}
+\label{fig:audit}
+\end{figure*}
+
+In the recorded state in Figure~\ref{fig:audit}, forward, drop, toggle and done had identical native outcomes when tested from cloned states. Pickup was consequential. Conditional on waiting, A assigned each of the four commands probability $1/4$; B assigned done probability $0.999$ and each other wait probability $0.001/3$. Multiplying by $1-1/4096$ gives their unconditional probabilities. The full state changes through the clock even on a wait. Repeated waits therefore spend a finite resource and can leave insufficient time to reach the goal. A physical gripper could expose analogous commands only if the measured successor, costs and feedback are genuinely equivalent. The Lift experiment below tests this condition in simulation.
+
+
+\textbf{Exploratory comparison with uniform acquisition.} The A-versus-uniform contrast was added after examining the original 12 planning pools. A, uniform and B bought 34, six and four success-versus-timeout comparisons across those pools. At least one strict preference reached 12, five and four pools, respectively. Mean held-out planner returns were 0.9691, 0.4148 and 0.3366. Effect-only scoring also selected few successes because rare physical progress itself has low likelihood. The paired contrasts are reported alongside the later-pool check.
+
+\textbf{Repeat on the later pools.} Pools 800--823 were generated independently of the original twelve. Their A and B outcomes had already been examined. Before drawing the new uniform arm, we fixed the analysis rule. We drew one uniform batch per pool using the original matched random keys, refitted the original two-feature planner for each arm, and ran the resulting policies on the same 100 held-out layouts. All A/B query IDs, native labels and layout-level returns matched the archive. Each pool contributed one paired difference. A minus uniform was the sole primary comparison on these pools.
+
+\begin{table}[t]
+\centering\caption{Paired planner-return contrasts relative to uniform acquisition and between command splits.}\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}*{3}{>{\raggedright\arraybackslash}X}@{}}\toprule
+\textbf{Pool set and contrast} & \textbf{Mean difference [95\% interval]} & \textbf{Wins / losses / ties and exact p} \\ \midrule
+Original 12 A minus uniform & 0.5543 [0.2434, 0.8652] & 7 / 0 / 5, p = 0.0156 \\
+Original 12 uniform minus B & 0.0782 [\ensuremath{-}0.0939, 0.2503] & 1 / 0 / 11, p = 1.0000 \\
+Original 12 A minus B & 0.6325 [0.3357, 0.9293] & 8 / 0 / 4, p = 0.0078 \\
+Later 24 A minus uniform (primary) & 0.3992 [0.1955, 0.6030] & 10 / 0 / 14, p = 0.0020 \\
+Later 24 uniform minus B & 0.3188 [0.1243, 0.5133] & 8 / 0 / 16, p = 0.0078 \\
+Later 24 A minus B & 0.7180 [0.5392, 0.8968] & 18 / 0 / 6, p = 0.00000763 \\
+\bottomrule\end{tabularx}\end{table}
+
+The intervals are paired 95\% Student intervals for the mean. The two-sided exact sign test asks whether a non-tied pool equally often favors either arm. For the primary comparison, all ten discordant pools favored A, meeting the prespecified criterion. Uniform also beat B in all eight discordant later pools, a secondary contrast with an unadjusted p value. The corresponding original contrast had only one discordant pool.
+
+On the later draws, A, uniform and B respectively bought 77, 22 and six success-versus-timeout comparisons. These accounted for every strict label and reached 23, 13 and five pools. Coverage is the acquisition result. For this planner, a covered pool earns the shortest-route return and an uncovered pool earns its fallback return. The means of 0.9289, 0.5297 and 0.2109 are the same coverage result expressed in return units under the chosen fallback. They supply no independent evidence of a second learning effect.
+
+
+\paragraph{Repeat-draw check on the rare-progress pools.}
+Keeping all 24 later pools fixed, we drew 2,000 new matched query batches per pool. The mean proportions of draws with at least one success--timeout comparison were 97.8\% for A, 62.4\% for uniform and 27.4\% for B. Mean counts per batch were 3.25, 0.98 and 0.32. With one original draw per pool the corresponding coverage counts were 23, 13 and five. Thus the ordering persists after averaging over acquisition randomness on these pools. These draws reuse the same successes, trajectories and layouts. They estimate conditional selection probabilities and do not increase the number of independent pools.
+
+\subsection{Downstream return under rare progress} A bought a revealing comparison in all 12 planning pools and B did so in four. The planners performed identically in those four. In the other eight B had only ties and used the uniform-command fallback. The A-versus-B planning comparison met its prespecified criterion. The primary PPO comparison missed its criterion. Both PPO policies had low held-out success rates (6.56\% under A and 0.94\% under B), and the median paired return difference was 0.00256.
+
+
+\paragraph{How coverage becomes return.} For the specified native-teacher planner, $\mathbb{E}[J_A-J_B]=(J_\star-J_0)(\rho_A-\rho_B)$, where $\rho_X$ is strict-label coverage, $J_\star$ is earliest-success return and $J_0$ is the common default return. A default that already chooses earliest success erases the return gap. Appendix~\ref{app:bounds} gives the proof and conditional bounds.
+
+\textbf{Native-reward PPO calibration.} Across 32 matched seeds, native-reward PPO averaged 0.19168 [0.12167, 0.26169] after 100,000 steps; ten seeds yielded zero. Arm A achieved approximately 15.3\% of that native-return mean. This ratio describes attained return; PPO trained on direct native reward is a reference condition rather than a measure of how much information the preferences contain. Since native returns are nonnegative, the observed A mean of 0.02936 afforded little absolute room for B to do worse. The primary interval includes both signs. A future PPO comparison should first demonstrate useful reward-to-policy learning on development data and then lock the pipeline for an independent A/B test.
+
+\textbf{Range of the effect.} Across twelve paired pools per grid cell, the original intervention gave a large mean loss only at 1/4,096 progress probability and 99.9\% concentration. At that concentration the observed gaps were 0.795, 0.079, zero and zero as goal frequency rose from 0.43\% to 4.98\%, 40.27\% and 97.36\%. In each zero-gap cell, both arms bought a strict comparison on all twelve draws, which saturates this planner's return. Rates between tested points remain unresolved. A separate entropy-matched design changed the intervention to early versus late concentration. No cell showed a positive mean A-minus-B gap under that design. The grid cannot apportion the difference between entropy and the timing of randomness.
+
+
+\subsection{What happens with native commands under a learned policy?}
+We reanalyzed six archived pools from the three checkpoint families. B is the unmodified late stochastic policy, using the seven native DoorKey commands. Its on-policy rollouts have neither a hand-set progress gate nor an injected no-op. On these rollouts we compared B's raw command score with its own physical-effect score and with uniform acquisition. A is an additional, hybrid-checkpoint comparator. Only the B-versus-effect contrast uses the same recorded commands under a single unchanged policy.
+
+To bring the acquisition unit closer to a segment query, we drew one uniformly positioned 20-step segment per eligible episode. Two of 6,144 episodes were shorter. Each segment was scored on its own steps and received positive native utility only if it contained the goal transition. We froze the candidate panel and used 2,000 matched draws of 128 pairs per pool. This retrospective screen tests one segment length and a sparse outcome teacher. A segment that picks up a key can be valuable to a person while receiving zero here.
+
+\begin{table}[t]\centering\small
+\caption{Mean positive-versus-zero segment pairs purchased per 128 queries. B is the actual learned collector. The positive column counts available positive windows before selection. Uniform entries use Eq.~\eqref{eq:uniform-count} with each eligible pool size; the other entries average matched draws.}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Seed/pool & Positive & A & B & Effect & Uniform\\\midrule
+103/0 &8 &4.61&5.12&1.71&1.99\\
+103/1 &10&4.82&5.06&1.75&2.48\\
+211/0 &2 &1.13&0.49&0.25&0.50\\
+211/1 &1 &0.31&0.49&0.12&0.25\\
+307/0 &12&3.53&5.72&2.58&2.97\\
+307/1 &4 &0.93&1.79&0.93&1.00\\\midrule
+Pool mean &&2.56&3.11&1.23&1.53\\\bottomrule
+\end{tabular}\end{table}
+
+Switching B from raw to effect-only scores replaced 30.3\% of selected segment IDs on average. B bought more positive--zero pairs than the effect score in all six fixed pools. At least one such pair appeared on 80.6\% of B draws, 62.2\% of effect draws and 69.8\% of uniform draws (equal pool weights). Raw scoring exceeded uniform in five pools; in 211/0 it bought 0.489 versus an analytic uniform expectation of 0.4995 mixed pairs. This fixed-length screen shows no average deficit relative to uniform. Effect-only scoring yielded fewer pairs than either comparator on average. The six raw-versus-effect differences all favor raw scoring (nominal two-sided sign probability 0.03125 under independent, equiprobable pool signs). Two pools share each collector family, and repeated draws reuse the same segments, limiting inference beyond these panels. Thus ordinary native aliases mattered for ranking in this screen, while marginalizing over them reduced coverage of this particular teacher signal. This does not identify a naturally occurring harmful change between two learned policies. The results are conditional on the candidate windows and three collector families; individual draws are not independent training experiments. No downstream policy was fitted in this check.
+
+\subsection{Whole-episode query selection in simulated Lift}
+We trained stochastic behavior-cloning policies on offline demonstration prefixes ending at the first successful lift. Each frozen collector then generated fresh episodes from its own policy. An episode ended on the first lift or after 150 control steps. In a pool of 128 episodes, the selector ranked mean per-step action log densities, sampled 16 distinct episodes with inverse-rank weights, and randomly paired them to form eight queries. Our endpoint was the expected number of lift--timeout comparisons among those eight. It measures the outcomes available to a teacher. The Lift study did not fit a reward model or measure learned return.
+
+\paragraph{Changing the gripper command.}
+In paired simulations we changed the distribution of gripper magnitude within each sign while preserving arm commands and gripper direction. Across 113,489 control steps, the magnitudes differed while the recorded physical-state checks, observations, rewards and ending flags agreed. The pilot selected the earliest checkpoint with one or two lifts in 40 calibration episodes, using the checkpoint closest to 3\% when none qualified. Seed 814 entered through this fallback at update 25 (0/40 calibration, 0/384 evaluation). Seed 927 qualified at update 100 (2/40) and produced 23 lifts in 384 evaluation episodes (5, 10 and 8 in its three pools). For this collector the two score rankings had Spearman correlation above 0.998 in each pool. The manipulation therefore leaves the consequences of a large rank change in Lift unresolved.
+
+Appendix~\ref{app:lift} reports the exploratory scoring-window analysis and the calibration outcome for the prespecified fresh-collector replication.
+
+\section{Discussion and limitations}
+
+\textbf{What the preferences contribute.} The planning learner knows how to reach the goal. It must infer from labels whether the teacher values doing so. If it received the native objective directly, it would choose an earliest route under both arms. The experiment therefore isolates a cost of withholding informative labels from a learner with a strong reward prior. Scalar outcome supervision could convey the same information. Two timeouts tie because of the specified teacher; people who value intermediate progress could distinguish them.
+
+
+\textbf{Conditions for transfer.} Frequency under ordinary checkpoint drift remains uncertain. The large measured planner effect required an extreme combination of physical rarity and command concentration in the tested grid. One query draw per pool and fourfold spacing between progress probabilities limit resolution. The linear reward and 100k-step PPO pipeline also showed low return even in arm A.
+
+\textbf{Entropy and scoring.} Both positive cases match physical behavior and allow command entropy to differ. A pure permutation of within-effect command probabilities at each state admits a coupling under which every executed command has the same own-policy likelihood as its counterpart. If future decisions depend on physical state and time, this preserves the distribution of scores and teacher utilities. Establishing positive harm at matched average command entropy requires a different argument. Likewise, scoring short segments, querying iteratively or using a human teacher changes the quantity being tested.
+
+\subsection{Where command equivalence can arise in robotics}
+Consider a robot lifting a block. As the arm moves upward, the policy may continue to request a closed gripper at every control tick. Both the lift and the continued grasp are purposeful. The relevant question is whether the interface executes every numerical distinction in that request. In robosuite's simulated PandaGripper, the formatter takes the sign of the scalar gripper command, updates an internal two-finger target by a fixed increment and clips it to its limits \citep{panda}. Starting from the same internal target, a gripper input of $+0.2$ and one of $+0.9$ therefore produce exactly the same next target. With the same arm input, simulator state and subsequent controls, the formatter supplies the same finger targets even as the arm and object move. This example does not require an agent to attempt a grasp in an empty cell or to remain stationary. A policy or logger that already emits only binary commands has no within-sign magnitude variation to study.
+
+Hardware requires a different check. In the Robotiq 2F control diagram, \texttt{gPR} echoes the requested position and \texttt{gOBJ} distinguishes reaching that position from stopping on contact \citep{robotiq}. Two close requests might consequently yield similar finger positions while leaving different stored targets. Contact forces, motor current and the response if the object slips may also matter. A video of identical finger positions cannot establish equivalence. DoorKey let us compare the complete successor, reward and termination flags directly. Our data establish how acquisition behaves under that controlled condition; its prevalence during physical robot training remains unmeasured.
+
+\section{Conclusion}
+Under deliberately rare progress and concentrated key waits, changing only the within-effect command distribution changed which full-episode outcomes a fixed feedback budget covered. The paired simulators agreed step by step, so a change in the underlying physical paths cannot explain this contrast. Repeated draws preserved its direction. On segments from ungated learned DoorKey policies, raw and effect-only scoring also selected different evidence, and the raw score covered more goal-versus-zero pairs on average. Marginalizing commands guarantees invariance to their labeling, but rare physical progress can itself have low likelihood. A generally more informative selector, the frequency of harmful natural drift, and an independent test of the wait-to-failure mechanism remain open.
+
+In simulated Lift, changing gripper magnitude within each sign preserved the observed physical trajectories and largely preserved the ordering of episodes. For one informative collector, whole-episode likelihood bought fewer lift--timeout pairs than uniform sampling. The outcome-dependent window analysis was consistent with the choice of scored steps contributing to that difference (Appendix~\ref{app:lift}). Only one of six fresh training seeds met the calibration criterion, so the planned acquisition comparison did not run.
+
+\begin{thebibliography}{99}
+\bibitem[Agia et~al.(2024)]{sentinel} C. Agia, R. Sinha, J. Yang, Z. Cao, R. Antonova, M. Pavone, and J. Bohg. \href{https://arxiv.org/html/2410.04640v2}{Unpacking Failure Modes of Generative Policies: Runtime Monitoring of Consistency and Progress}. \emph{CoRL, 2024}.
+\bibitem[ARISE Initiative(n.d.)]{panda} ARISE Initiative. \href{https://github.com/ARISE-Initiative/robosuite/blob/v1.5.1/robosuite/models/grippers/panda_gripper.py}{robosuite v1.5.1 PandaGripper implementation}, method \texttt{format\_action}.
+\bibitem[Baram et~al.(2021)]{baram} N. Baram, G. Tennenholtz, and S. Mannor. \href{https://proceedings.mlr.press/v161/baram21a.html}{Action Redundancy in Reinforcement Learning}. \emph{UAI, 2021}.
+\bibitem[Bradley \& Terry(1952)]{bradley} R. A. Bradley and M. E. Terry. \href{https://doi.org/10.1093/biomet/39.3-4.324}{Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons}. \emph{Biometrika 39, 324--345, 1952}.
+\bibitem[Chevalier-Boisvert et~al.(2023)]{grid} M. Chevalier-Boisvert et al.. \href{https://arxiv.org/abs/2306.13831}{Minigrid \& Miniworld: Modular \& Customizable Reinforcement Learning Environments for Goal-Oriented Tasks}. \emph{NeurIPS, 2023}.
+\bibitem[Christiano et~al.(2017)]{christiano} P. F. Christiano et al.. \href{https://arxiv.org/abs/1706.03741}{Deep Reinforcement Learning from Human Preferences}. \emph{NeurIPS, 2017}.
+\bibitem[Feng et~al.(2025)]{duo} X. Feng, Z. Jiang, T. Kaufmann, P. Xu, E. H\"{u}llermeier, P. Weng, and Y. Zhu. \href{https://timokaufmann.com/assets/pdf/feng2025duo.pdf}{DUO: Diverse, Uncertain, On-Policy Query Generation and Selection for Reinforcement Learning from Human Feedback}. \emph{AAAI, 2025}.
+\bibitem[Haldane(1945)]{haldane} J. B. S. Haldane. \href{https://doi.org/10.1093/biomet/33.3.222}{On a method of estimating frequencies}. \emph{Biometrika} 33(3), 222--225, 1945.
+\bibitem[Heo et~al.(2026)]{policer} J. Heo, J. Kim, Y. J. Lee, M. G. Kwak, Y. Park, and S. B. Kim. \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/efe406d6d2674d176cdcd958ce605d17-Abstract-Conference.html}{Policy Likelihood-based Query Sampling and Critic-Exploited Reset for Efficient Preference-based Reinforcement Learning}. \emph{ICLR, 2026}.
+\bibitem[Hu et~al.(2024)]{hu} X. Hu, J. Li, X. Zhan, Q.-S. Jia, and Y.-Q. Zhang. \href{https://proceedings.iclr.cc/paper_files/paper/2024/hash/c703e3320a0d0f1ed2e2b95964249c17-Abstract-Conference.html}{Query-Policy Misalignment in Preference-Based Reinforcement Learning}. \emph{ICLR, 2024}.
+\bibitem[Hwang et~al.(2026)]{recouple} M. Hwang, Y. Korkmaz, D. Seita, and E. B{\i}y{\i}k. \href{https://arxiv.org/abs/2603.04861}{Causally Robust Reward Learning from Reason-Augmented Preference Feedback}. \emph{ICLR, 2026}.
+\bibitem[Janner et~al.(2021)]{janner} M. Janner, Q. Li, and S. Levine. \href{https://arxiv.org/pdf/2106.02039}{Offline Reinforcement Learning as One Big Sequence Modeling Problem}. \emph{NeurIPS, 2021}.
+\bibitem[Mendo(2009)]{mendo} L. Mendo. \href{https://oa.upm.es/3222/2/MENDO_ART_2009_01.pdf}{Estimation of a Probability with Guaranteed Normalized Mean Absolute Error}. \emph{IEEE Communications Letters} 13(11), 2009, Eq.~(1).
+\bibitem[Robotiq(2019)]{robotiq} Robotiq. \href{https://assets.robotiq.com/website-assets/support_documents/document/2F-85_2F-140_Instruction_Manual_CB-Series_PDF_20190122.pdf}{2F-85 and 2F-140 Instruction Manual}, CB-Series, 2019, Sec.~4.6, Fig.~4-8.
+\bibitem[Schulman et~al.(2016)]{gae} J. Schulman, P. Moritz, S. Levine, M. Jordan, and P. Abbeel. \href{https://arxiv.org/abs/1506.02438}{High-Dimensional Continuous Control Using Generalized Advantage Estimation}. \emph{ICLR, 2016}.
+\bibitem[Schulman et~al.(2017)]{ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov. \href{https://arxiv.org/abs/1707.06347}{Proximal Policy Optimization Algorithms}. \emph{arXiv:1707.06347, 2017}.
+\bibitem[Tien et~al.(2023)]{tien} J. Tien, J. Z.-Y. He, Z. Erickson, A. D. Dragan, and D. S. Brown. \href{https://arxiv.org/abs/2204.06601}{Causal Confusion and Reward Misidentification in Preference-Based Reward Learning}. \emph{ICLR, 2023}.
+\end{thebibliography}
+\clearpage\appendix
+
+
+\section{Analysis status and timing}
+
+Table~\ref{tab:analysis-status} summarizes the status of each analysis. The unit of prespecification is the comparison. The same replay pools served different purposes. The early DoorKey protocols were recorded locally; their external timestamps postdate those experiments. The table distinguishes prospective decisions from analyses prompted by observed results.
+
+\begin{table}[p]
+\centering\caption{Timing and interpretation of the analyses.}\label{tab:analysis-status}\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}*{3}{>{\raggedright\arraybackslash}X}@{}}\toprule
+\textbf{Analysis reported in this paper} & \textbf{Status} & \textbf{When the decision was made} \\ \midrule
+V1 frozen-replay pilot and repeat fits & Exploratory & Used to develop the on-policy test. \\
+Checkpoint-derived command changes on six paired pools & Prespecified & Layout split amended before collection. \\
+Bottleneck PPO, A versus B & Prespecified primary & Before generating the 16 pools. \\
+Uniform and effect-only controls, physical checks, label counts and restoration versus sham & Planned controls and diagnostics & Included in the PPO and planner protocols. The median success ranks summarize the observed draws. \\
+Known-dynamics planner, A versus B & Prespecified within a secondary study & After early PPO results, before generating the 12 planner pools. \\
+Equally weighted native and reversed teachers & Prespecified secondary diagnostic & Included in the 12-pool planner protocol. \\
+Original planner contrasts against uniform & Post hoc A versus uniform. Uniform versus B was descriptive. & Uniform acquisition was a planned control. The A-versus-uniform claim followed review. \\
+Planner identity, bounds on the recorded pools and separate analytical construction & Retrospective theory & The construction proves existence under its assumptions. \\
+Native-reward PPO calibration on 32 seeds & Prespecified follow-up & Matched design fixed before new native-reward runs. \\
+Milestone teacher, original versus later pools & Exploratory on 12 and prespecified on 24 & Endpoint and original planner priority fixed before relabeling. The 19-pool subset was identified afterward. \\
+Alternative milestone priorities and native zero-weight fallbacks & Retrospective sensitivity checks & Each rule set was committed before rescoring known fits. \\
+Progress and concentration grid, entropy weighting and permutation check & Prespecified follow-up and controls & Grid fixed before cell outcomes. Cell comparisons are descriptive. \\
+Walker segment screen & Exploratory transfer test with prespecified gate & Protocol fixed before collecting screen outcomes. \\
+Uniform acquisition on the later 24 pools & Prespecified reanalysis & A versus uniform was primary. Uniform versus B and A versus B were secondary. A and B outcomes were known before the uniform draw. \\
+Learned-collector segment screen and repeat draws & Retrospective & Fixed archived pools already examined; new segment windows and acquisition draws. \\
+Lift gripper intervention & Planned coupled-collector pilot & Matched within-sign manipulation and physical checks specified before paired collection. \\
+Lift scoring windows & Exploratory, outcome-dependent & First-25 and success-duration analyses followed inspection of the three informative pools. \\
+Fresh Lift replication & Completed feasibility check & One of six seeds qualified under the rule committed before calibration. Fresh acquisition evaluation did not run. \\
+\bottomrule\end{tabularx}\end{table}
+
+
+\paragraph{Completed feasibility check and prespecified protocol.}
+The protocol specified before calibration targeted three early-stage collectors trained by behavior cloning from the same offline demonstrations. Attempt training seeds 31001--31006 in ascending order. For each, test updates 25, 50, 100 and 200 in that order. Select the first three seeds whose earliest qualifying checkpoint achieves 21--40 lifts on 512 calibration episodes. Fewer than three qualifying seeds ends the study at feasibility. For qualifying collectors, the primary endpoint is uniform minus full-episode likelihood in expected mixed pairs per eight labels, averaged across 20 fresh pools per collector and then equally across collectors. The pilot collector is excluded. All selected collectors remain in the analysis regardless of evaluation lift rate, and zero-success pools contribute to every mean count. A positive lower endpoint of the paired 95\% interval supports an average deficit across the selected checkpoints. Positive differences for all three constitute agreement; a zero or reversed direction gives a mixed result. An interval containing zero leaves the average direction unresolved.
+
+The secondary practical target is a full-to-uniform ratio at or below 0.75. Compute the ratio of mean counts within each collector and average the three ratios equally. For each ratio and the equal-weight mean, form a 95\% percentile interval from 20,000 paired pool-bootstrap resamples within collectors. A relative interval spanning both 0.75 and 1 leaves a target-sized deficit and parity both plausible. 
+
+\section{Learning, intervention and inference details}
+
+\begin{procedure}{Fit the reward from a fixed query batch}
+\pc{0}{\textbf{Input} pair IDs, labels $y$, feature sums $\phi_i$}
+\pc{0}{For PPO set $b_k=\max(1,{\rm sd}(\phi_{\cdot k}))$; for the terminal planner set $b_k=1$.}
+\pc{0}{\textbf{for each} pair $(i,j)$ \textbf{do}}
+\pc{1}{Set $x_{ij,k}=(\phi_{ik}-\phi_{jk})/b_k$.}
+\pc{0}{\textbf{end for}; initialize $w=0$.}
+\pc{0}{Minimize the logistic loss below by L-BFGS-B with analytic gradient (at most 500 iterations).}
+\pc{0}{\textbf{return} coefficients $w_k/b_k$ on raw features.}
+\end{procedure}
+
+
+For PPO, sum the physical transition features along each episode. The twelve coordinates count duration, goal entries, time-weighted goal entries, pickup, drop, opening, unlocking, movement, turns, steps on the door column, steps carrying the key, and stationary steps. Duration, movement, turns, door-column, carrying and stationary counts are divided by 100. The time weight for a goal is the arrival step divided by the horizon.
+For each coordinate $k$, let $b_k$ be the larger of one and the population standard deviation of that feature across the full pool. Form $x_{ij,k}=(\phi_{i,k}-\phi_{j,k})/b_k$. The minimized objective is
+
+\begin{equation}
+ L(w)=\sum_{(i,j)}\left[\log(1+e^{z_{ij}})-y_{ij}z_{ij}\right]
+ +\tfrac12\|w\|_2^2.
+\end{equation}
+\noindent Here $z_{ij}=w^\top x_{ij}$. Use a numerically stable log-sum-exp evaluation. Divide fitted weights by $b_k$ when applying them to raw transition features. For the terminal planner, use its two terminal features directly. The objective is the logistic paired-comparison model with fractional targets for ties \citep{bradley,christiano}. A timeout pair can have different physical features in the PPO model; the proof about constant tie losses below is specific to the terminal model.
+
+\begin{procedure}{Estimate native return under learned reward}
+\pc{0}{\textbf{if} learner is PPO \textbf{then}}
+\pc{1}{For each matched training seed initialize a fresh policy and value network.}
+\pc{1}{Collect four parallel 250-step batches; reward each transition by the fitted feature weights.}
+\pc{1}{Estimate advantages; update policy and value by clipped PPO. Repeat to 100,000 steps.}
+\pc{1}{Sample actions on 100 held-out layouts.}
+\pc{0}{\textbf{else}}
+\pc{1}{Enumerate earliest success, latest success and timeout on each held-out layout.}
+\pc{1}{Score plans by fitted terminal features; apply the specified tie rule or zero-weight fallback.}
+\pc{1}{Execute chosen policies; record native returns.}
+\pc{0}{\textbf{end if}; average within pool before pairing arms.}
+\end{procedure}
+
+\emph{PPO.} Start a fresh categorical actor and value network. Collect 250 steps in four environments per update batch. Use the linear transition reward, discount 0.99 and generalized advantage estimates with $\lambda=0.95$. End the return trace on goal or timeout. Standardize advantages within the batch.
+Make four shuffled optimization passes, minibatch size 128. Clip the probability ratio to $[0.8,1.2]$. Combine clipped policy loss, squared value loss with weight 0.5 and an entropy bonus of 0.01. Use Adam with learning rate $3\times10^{-4}$ and gradient norm limit 0.5. Train for 100,000 environment steps. Repeat twice with matched seeds and sample actions on 100 held-out layouts per repeat \citep{ppo,gae}.
+\emph{Planner.} For each held-out layout, obtain the earliest feasible success, latest feasible success and timeout. Score their terminal feature vectors with the fitted weights. Execute the maximizing plan using the study's specified priorities. With an all-zero fit, the original rule samples uniformly among native commands. Log native return for each layout, then average within pool. Change this default only in the separately reported fallback analyses.
+
+\begin{procedure}{Restore a single witness at equal label cost}
+\pc{0}{\textbf{if} B has any strict pair \textbf{then} skip pool.}
+\pc{0}{\textbf{for} A success--timeout pairs in draw order \textbf{do}}
+\pc{1}{Locate B pairs containing either witness ID.}
+\pc{1}{\textbf{if} more than one collision \textbf{then continue}.}
+\pc{1}{Replace the collision, or one random slot, by the witness. In a copy replace that slot by two unused timeouts.}
+\pc{1}{Verify unique IDs; refit both batches; evaluate.}
+\pc{1}{\textbf{return} matched restored and sham results.}
+\pc{0}{\textbf{end for}; mark pool ineligible.}
+\end{procedure}
+
+For each planned contrast subtract the two arm means within each pool. Average these paired differences over independent pools. Compute the Student interval using the across-pool standard error. Also count positive and negative differences; conditional on non-ties, apply a two-sided exact binomial sign test. Multiple layouts, repeated training seeds and individual comparisons within one pool do not create additional independent pool draws.
+
+\section{Downstream estimates and mathematical bounds}\label{app:bounds}
+
+\begin{table}[t]
+\centering\caption{Primary and secondary downstream experiments. The independent unit is a replay pool.}\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}*{3}{>{\raggedright\arraybackslash}X}@{}}\toprule
+\textbf{Outcome} & \textbf{Primary PPO study} & \textbf{Secondary planning study} \\ \midrule
+Independent pools & 16 & 12 \\
+Successful episodes in replay & 59 of 16,384 & 41 of 12,288 \\
+Success-versus-timeout comparisons under A / B & 55 / 2 & 34 / 4 \\
+Same comparisons under uniform / effect-only acquisition & 6 / 2 & 6 / 3 \\
+Mean held-out native return under A / B & 0.02936 / 0.00388 & 0.96910 / 0.33661 \\
+Mean A minus B [paired 95\% interval] & 0.02548 [\ensuremath{-}0.02554, 0.07650] & 0.63249 [0.33566, 0.92932] \\
+Pools favoring A / B / tied & 11 / 4 / 1 & 8 / 0 / 4 \\
+Two-sided sign-test p, excluding ties & 0.1185 & 0.0078 \\
+\bottomrule\end{tabularx}\end{table}
+
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{paired_returns.png}\caption{Pool-level differences in held-out native return, A minus B. The primary PPO and secondary planning studies use independent pools. Vertical scales differ.}\end{figure}
+
+\textbf{Restoring one comparison.} In eligible pools we kept 127 of B's comparisons and replaced the remaining pair with an A success-versus-timeout pair. A sham intervention replaced the same slot with a fresh timeout-versus-timeout pair. Both retained 256 distinct episode IDs. Across eight eligible planning pools, restored and sham native returns averaged 0.96910 and 0.02037. Across 14 eligible PPO pools the corresponding mean difference was \ensuremath{-}0.00386. Restoration uses oracle knowledge of the missed pair and estimates a conditional effect on eligible pools. The contrast between learners also spans different replay pools, evaluation banks and reward features; it cannot identify the optimizer as the sole explanation.
+
+
+\textbf{Proof.} A tied pair has identical terminal feature vectors, so its likelihood contributes a constant. An all-tie batch has the unique regularized minimizer w = 0. For a strict comparison orient the feature difference d as winner minus loser. Both entries of d are nonnegative and at least one is positive. At the minimizer of the pairwise logistic loss with a unit quadratic penalty, w equals the sum of d / (1 + exp(w d)) over strict pairs. Thus a batch containing a strict preference gives nonnegative weights with at least one positive entry. Every evaluation layout admits success before the horizon. Earliest success maximizes fitted utility, with ties among successful times resolved in its favor. Conditioning on the presence of a strict comparison proves the identity.
+
+\textbf{Bound on recorded pools.} Given fixed episode ranks, write W for the sum of inverse ranks of successes and $h_t$ for the sum of the first t reciprocal integers. Until the first success is drawn, its class retains total weight W. After t draws the remaining total is between $h_{1024}$ \ensuremath{-} $h_t$ and $h_{1024}$. These two denominators bound the conditional probability of selecting a success at each draw. If the pool has j successes and one is selected, it has at least (256 \ensuremath{-} j)/255 probability of being paired with a timeout for 1 \ensuremath{\leq} j < 256. Applying these inequalities with unfavorable tie ranks for A and favorable ones for B bounds the difference without Monte Carlo sampling. For example, pool 700 contained a single success. A selected it with probability at least 0.8664 and B with probability at most 0.1120. Any partner for this success yields a strict preference.
+
+Across the twelve recorded pools the equal-weight lower bound on $\rho_A$ \ensuremath{-} $\rho_B$ is 0.569620. Backward evaluation over all native actions and reachable physical states on the 100 held-out layouts gives $J_\star$ = 0.9691 and $J_0 \approx 0.01536$. Under this fallback, the expected return advantage of A over B is at least \textbf{0.5432}. This retrospective bound averages over fresh query draws and evaluation actions conditional on these particular replay pools. The empirical interval in the results describes variation across independent pools using the observed matched draws.
+
+\textbf{Existence before collection.} A separate construction uses a native layout with an 18-command route. The collectors attempt pickup at step 6 and unlocking at step 12 with independent probability 1/32 each. Skipping either interaction causes waiting until the 360-step timeout. Both collectors therefore succeed with probability 1/1,024. While stalled, A chooses two equivalent commands uniformly and B favors one with probability 0.999. A success scores approximately \ensuremath{-}0.385 per step. A's timeouts score at most \ensuremath{-}0.658. Under B, a timeout outranks a success unless it uses the less likely waiting command at least 20 times. A binomial tail bound and successive-sampling bounds give $\rho_A$ \ensuremath{\geq} 0.628378 and $\rho_B$ \ensuremath{\leq} 0.215177. About 36.8\% of entire pools have zero successes and contribute zero difference. Including them, A's expected native return exceeds B's by more than \textbf{0.3936}. This construction tries each gate once and evaluates on its specified layout. The empirical collectors retry both gates. The full derivation includes the exceptional-event bounds, outward rounding and native uniform-policy calculation.
+
+
+\textbf{What a strict preference buys when the objective is unknown.} A planner that already knows to finish as early as possible achieves the highest native return even with no feedback. To separate that prior knowledge from information in a label, the original 12-pool planning study also evaluated two equally likely teachers on the same queries. One assigns an episode its native return, and the other assigns its negative. The planner knows the task dynamics and reward features. It learns which objective to pursue from the preference labels.
+
+If all comparisons tie, the two teachers give identical evidence. A common fallback with native return F then earns F under the first teacher and \ensuremath{-}F under the second, for an average signed return of zero. This cancellation holds even for an earliest-success fallback. If a comparison reveals the direction of preference, the fitted planner can finish early for the native teacher and time out for the reversed teacher. On the 100 evaluation layouts this gives a mean signed return of (0.9691 + 0)/2 = 0.48455 for that pool. A revealed the preference in all 12 pools, B in four. The mean signed A-minus-B advantage was 0.3230 [0.1715, 0.4746], with eight A wins, four ties and a two-sided exact sign p of 0.0078. These two teachers were deliberately given equal weight. The diagnostic shows the value of identifying which objective applies under that assumption. It does not estimate how often a human teacher would prefer timeout.
+
+
+\section{Sensitivity analyses}
+
+\begin{procedure}{Relabel and rescore under alternative defaults}
+\pc{0}{Freeze original pair IDs and physical episodes.}
+\pc{0}{Assign timeouts their count of achieved milestones (pickup, unlock); assign success $3+U$.}
+\pc{0}{Refit on two milestone and two terminal features.}
+\pc{0}{Enumerate five plan types for each layout.}
+\pc{0}{\textbf{for each} specified priority among maximizers \textbf{do}}
+\pc{1}{Evaluate its chosen plan, averaging returns exactly for random choice among maximizing types.}
+\pc{0}{\textbf{end for}; separately vary the zero-fit fallback under native labels while holding all fitted weights fixed.}
+\end{procedure}
+
+\textbf{A teacher that distinguishes partial progress.} On 24 fresh pools, each arm retained the same 128 pairs under both teachers. The richer teacher ranks timeouts by highest achieved milestone (neither, key, unlocked). Both teachers rank any success above any timeout. The expanded planner in both conditions fits indicators for ever picking up the key, ever unlocking and reaching the goal, plus the success-time feature. It considers each attainable timeout stage as well as earliest and latest success. Equally valued plans follow the fixed priority neither, key, unlocked, earliest goal, latest goal; zero weights trigger the uniform default. The local analysis plan and its hash were recorded before relabeling. Their external release followed the DoorKey experiments.
+
+B gained 185 strict comparisons, all distinguishing key pickup from no progress; A gained 1,204. Neither arm purchased a success-versus-unlocked-timeout query. In 19 pools none of B's 256 queried episodes reached the goal. Consequently the pairwise likelihood supplied no constraint on the goal coefficient, and the quadratic penalty set it to zero. Pickup received positive weight while unlocking, goal and completion time received zero. Four plan types tied for maximum fitted reward: key-only timeout, unlocked timeout, earliest success and latest success. The original order selected key-only on every evaluation layout in these pools, returning zero compared with 0.01142 for the matched uniform default. This small conditional loss depends on the order used to resolve ties.
+
+Under the original order, the A-minus-B return gap was 0.7180 under native labels and 0.7268 under milestone labels, a paired change of +0.00883 [0.00581, 0.01184]. We then rescored all 96 archived fits on the same 100 layouts. This retrospective sensitivity analysis used rules specified before evaluating alternatives. We preserved the original uniform-action fallback for zero weights. Reverse uses the literal reverse of the original priority, so latest success precedes earliest success. Goal-first gives earliest success priority. Random chooses uniformly among maximizing plan types on each layout; its entries are exact expectations.
+
+\begin{table}[t]
+\centering\caption{Sensitivity of milestone-teacher results to priorities among equally valued plans.}\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}*{3}{>{\raggedright\arraybackslash}X}@{}}\toprule
+\textbf{Tie priority} & \textbf{Milestone A / B native return} & \textbf{Milestone gap [95\% paired interval]} \\ \midrule
+Original & 0.9287 / 0.2019 & 0.7268 [0.5458, 0.9078] \\
+Reverse & 0.9329 / 0.2811 & 0.6518 [0.4895, 0.8142] \\
+Random & 0.9399 / 0.4135 & 0.5264 [0.3953, 0.6575] \\
+Goal-first & 0.9691 / 0.9691 & 0.0000 [0.0000, 0.0000] \\
+\bottomrule\end{tabularx}\end{table}
+
+Across all 24 paired pools, the original, reverse and random priorities each gave 18 A wins and six ties (two-sided exact sign p = 0.00000763 for each). Goal-first tied all 24, leaving no discordant pair to test. Across the 19 affected B pools, goal completion was 0\%, 100\%, 50\% and 100\% under original, reverse, random and goal-first priorities. Corresponding native returns were 0, 0.1000, 0.2673 and 0.9691. Both arms always reached the goal under reverse priority; its residual return gap reflects the time penalty for finishing at step 360. Goal-first supplied an externally chosen preference for fast completion and erased the milestone gap. The milestone comparison diagnoses missing evidence about completion; the behavioral consequence depends on how the planner resolves indifference.
+
+\textbf{Native teacher with alternative fallbacks.} The previous table varied the tie rule for nonzero fits. Under native labels the fitted weights were exactly zero in one A pool and 19 B pools. We rescored those fits on the same 100 layouts using five policies for a planner with zero weights. Every nonzero fit still chose earliest success. Uniform \emph{acquisition} in Section 5 randomizes which episodes receive labels. Uniform \emph{commands} here randomize what the planner does after fitting. Each interval below uses the 24 paired pools.
+
+\begin{table}[t]
+\centering\caption{Sensitivity of native-teacher return to the policy used when all weights are zero.}\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}*{3}{>{\raggedright\arraybackslash}X}@{}}\toprule
+\textbf{Policy when all weights are zero} & \textbf{Native A / B return} & \textbf{A minus B [paired 95\% interval]} \\ \midrule
+Uniform commands (original) & 0.9289 / 0.2109 & 0.7180 [0.5392, 0.8968] \\
+Always time out & 0.9287 / 0.2019 & 0.7268 [0.5458, 0.9078] \\
+Latest success & 0.9329 / 0.2811 & 0.6518 [0.4895, 0.8142] \\
+Uniform among five plan types & 0.9376 / 0.3712 & 0.5665 [0.4254, 0.7075] \\
+Earliest success & 0.9691 / 0.9691 & 0.0000 [0.0000, 0.0000] \\
+\bottomrule\end{tabularx}\end{table}
+
+For each of the first four fallbacks, 18 pools favored A and six tied (two-sided exact sign p = 0.00000763 for each). Earliest success tied all 24. With the earliest-success fallback both arms reached the goal by a shortest route on every layout, including pools with no strict native label. That choice supplies the correct objective when the labels are silent. The acquired evidence still differed. For a common fallback with fixed mean return F on this layout bank, the gap is (19 \ensuremath{-} 1)/24 times (0.9691 \ensuremath{-} F). The original uniform-command row uses the archived sampled returns for each pool.
+
+
+\begin{procedure}{Map rarity and concentration on native route edges}
+\pc{0}{Construct verified route edges and waiting aliases.}
+\pc{0}{\textbf{for each} $(p,c)$ in the fixed grid \textbf{do}}
+\pc{1}{Propagate occupancy over time; accumulate early and late visitation (split at step 180).}
+\pc{1}{For the matched design scale down the larger entropy reduction to equal the smaller.}
+\pc{1}{Generate twelve paired pools; score complete paths; acquire labels and evaluate the planner.}
+\pc{0}{\textbf{end for}; report all cells and entropy residuals.}
+\end{procedure}
+
+Enumerate the successful route edges for each layout and check candidate waiting commands by stepping cloned simulator states. An ordinary route edge advances deterministically. A gated edge advances with probability $p$ and otherwise waits, consuming one step. Use $p\in\{1/4096,1/1024,1/256,1/64\}$ and $c\in\{0.5,0.75,0.95,0.999\}$. For each cell simulate complete paths through this verified transition table, with twelve paired pools. Compute log scores along the realized commands, acquire one batch per arm per pool, and evaluate the specified planner. Reporting each cell exposes the settings where every draw already contains a strict label.
+
+For the matched-entropy variant, propagate occupancy mass forward over route states from the layout distribution. Split key waits before and after step 180. Weight state-time contributions by their expected visitation. At a gate with $n$ waiting aliases and dominant share $b$, concentrating the waiting mass reduces its contribution to command entropy by
+\begin{multline}
+(1-p)\big[\log n+b\log b\\
+ +(1-b)\log((1-b)/(n-1))\big].
+\end{multline}
+Attenuate the larger occupancy-weighted reduction until the early and late totals match. Assign the early and late concentrations to different arms. Check the residual under the primary occupancy weights and report alternate aggregations. Matching a scalar average in this manner changes where the randomness occurs within the episode.
+
+
+\section{Segment acquisition protocols}
+
+\begin{procedure}{Check native segment scoring and draw sensitivity}
+\pc{0}{\textbf{for each} ungated learned replay pool \textbf{do}}
+\pc{1}{For each episode of length at least 20 draw one uniform valid start. Freeze its 20-step window.}
+\pc{1}{Average logged scores per window for A, B and the effect class. Use native window return.}
+\pc{1}{Repeat Algorithm 2 with 2,000 matched key sets.}
+\pc{1}{Record candidate overlap, count of positive--zero comparisons and fraction of draws with a hit.}
+\pc{0}{\textbf{end for}; weight the six pools equally.}
+\pc{0}{Repeat the draw check on whole episodes from pools 800--823 using A, B and uniform.}
+\end{procedure}
+
+\textbf{Continuous-control segment screen.} We tested the PoLiCER segment-scoring rule on frozen DMC Walker Walk rollouts from one low-cost stochastic controller. On 12 independent pools, the fraction of top-versus-bottom-quartile comparisons was 11.441\% using physical commands and 11.480\% after including a state-independent ignored command (paired change +0.039 percentage points, 95\% interval \ensuremath{-}0.163 to +0.241). A height-conditioned nuisance gave 11.250\%. No candidate among 4,800 reached the prespecified mean native reward threshold of 0.8. The result concerns relative return contrasts among low-performing 50-step segments from this collector. It leaves transfer to proficient SAC policies unresolved. The gate for an end-to-end run was not met.
+
+
+Freeze a stochastic linear-feedback Walker controller selected using a native-return search. In each of twelve pools, collect sixteen episodes and sample 400 candidate windows of length 50. Draw both nuisance signals once per underlying step so overlapping windows share their logged commands. Compute three scores per window: physical control alone, physical control plus a state-independent ignored coordinate, and physical control plus a height-conditioned ignored coordinate. Average squashed-normal log density over coordinates and steps, rank the windows, and buy ten pairs per matched draw. Repeat the draw 2,000 times on the same candidate pool. Measure the fraction joining the top and bottom quartiles of native segment return. Average draws within each pool before constructing a paired interval. The advance criterion required a decline of at least two percentage points and an upper interval endpoint below zero. Relative quartiles can exist even when every candidate is weak, which is why the absolute quality threshold matters.
+
+
+\subsection{A budget calculation for uniform sampling}
+For $N$ distinct episodes containing $j$ successes, the expected number of success-versus-timeout comparisons in $K$ uniformly sampled disjoint pairs is
+\begin{equation}
+ K\,\frac{2j(N-j)}{N(N-1)}.\label{eq:uniform-count}
+\end{equation}
+Indeed, the marginal distribution of each ordered pair is uniform over distinct IDs. Either the successful episode appears on the left or it appears on the right. Sum those two probabilities, then use linearity of expectation across pairs. Independence between the pairs is unnecessary. With a single success and $K=128$, $N=1024$, the expected count is $0.25$. In that special case the count can only be zero or one, so its expectation also equals the probability of coverage. For several successes the two quantities generally differ. This distinction explains why the study reports both the total number of revealing labels and the number of pools with any revealing label.
+
+\subsection{How to interpret a tie}
+A tie answers a question about the two episodes that reached the teacher. It offers no direct observation of any successful episode omitted during selection. For the two-feature planner a pair of timeouts has zero feature difference, so it cannot constrain the goal coefficient. For a richer trajectory representation those same timeouts can differ in movement or inventory, and the tie can constrain those feature directions. It would therefore be incorrect to treat the number of ties as a universal measure of wasted feedback. The outcome, feature map and learner jointly determine what a label can teach.
+
+\section{Lift pilot diagnostics and replication feasibility}\label{app:lift}
+\subsection{Calibration on six fresh training seeds}
+We collected 9,313 calibration episodes across six training seeds. Seed 31001 qualified at update 100 with 34 lifts in 512 episodes (6.64\%). All six seeds fell below the target band at updates 25 and 50. For each of the other five seeds, both updates 100 and 200 reached the upper rejection boundary of 41 lifts. Update 200 was skipped for seed 31001 after qualification, as specified. Thus only one of the three required collectors qualified. The study ended at calibration; the full-episode likelihood versus uniform acquisition contrast remains untested on fresh collectors.
+
+\begin{table}[ht]
+\centering\small
+\caption{Lifts / calibration episodes at stopping, by training seed and behavior-cloning update. Qualification required 21--40 lifts in all 512 episodes. Testing stopped at the 41st lift or the 492nd failure. The dash marks a checkpoint skipped after qualification.}
+\label{tab:lift-calibration}
+\begin{tabular}{lrrrr}\toprule
+Seed & 25 & 50 & 100 & 200 \\ \midrule
+31001 & 4/496 & 2/494 & 34/512 & -- \\
+31002 & 5/497 & 5/497 & 41/450 & 41/126 \\
+31003 & 3/495 & 4/496 & 41/377 & 41/156 \\
+31004 & 3/495 & 1/493 & 41/423 & 41/147 \\
+31005 & 7/499 & 10/502 & 41/431 & 41/107 \\
+31006 & 4/496 & 8/500 & 41/479 & 41/145 \\
+\bottomrule\end{tabular}
+\end{table}
+
+At update 50, all five seeds that ultimately missed were below the band; at update 100, all five reached the 41-lift boundary (Table~\ref{tab:lift-calibration}). Their pooled observed fractions were 205/2,160 (9.49\%) at update 100 and 205/681 (30.10\%) at update 200. Pooling the ten above-band checkpoints gives 410/2,841 (14.43\%); weighting each checkpoint equally gives 20.11\%. The stopping rule gives checkpoints that reach 41 lifts sooner less weight in the pooled denominator. These descriptive fractions use outcome-dependent stopping and omit unobserved trials. For comparison across individual upper-boundary checkpoints, the inverse-binomial estimate $40/(n-1)$ ranges from 8.37--10.64\% at update 100 and 25.81--37.74\% at update 200. Its unbiasedness result assumes independent Bernoulli trials continued until the 41st lift \citep{mendo,haldane}. Our calibration also imposed a failure boundary and a 512-trial cap; the displayed ranges describe only checkpoints that reached 41 lifts. The update-100 estimates sit just above the target band. The larger fractions occurred at update 200. With no measurements between updates 50 and 100, the duration of any in-band period remains unknown. Establishing saturation of query coverage in Lift would require acquisition data at those checkpoints.
+
+\subsection{Outcome-dependent window analysis on the pilot collector}
+Whole-episode likelihood bought fewer lift--timeout comparisons than uniform sampling in the three pools containing lifts (Table~\ref{tab:lift}). We investigated this observation after inspecting those pools. For each failure we drew a duration from the successful episodes in its pool. We scored either the first or the last part of that failure using the same duration, holding all success scores fixed. This outcome-dependent procedure diagnoses the score retrospectively. We integrated over acquisition and random pairing and averaged over 128 paired duration assignments per pool.
+
+\begin{table}[ht]
+\centering\small
+\caption{Expected lift--timeout comparisons per eight queries from one collector. First and last refer to equal-duration windows on failures. Uniform is the analytic random-pairing baseline.}
+\label{tab:lift}
+\begin{tabular}{lrrrr}\toprule
+Lifts / 128 & Full & First & Last & Uniform \\ \midrule
+5  & 0.427 & 0.810 & 0.297 & 0.605 \\
+10 & 0.549 & 0.784 & 0.513 & 1.161 \\
+8  & 0.424 & 0.560 & 0.400 & 0.945 \\ \midrule
+Mean & 0.467 & 0.718 & 0.404 & 0.904 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Scoring the early portion gained 0.251 comparisons per batch over full scoring. Scoring the late portion lost 0.063. The early window closed 57\% of the observed gap to uniform and exceeded uniform in one pool. This percentage describes a change in query yield. A separate retrospective check scored the first 25 steps of every episode, including successes. This window, chosen after pool inspection, yielded 1.033 mixed pairs per eight queries, compared with 0.467 for full scoring and 0.904 for uniform (integrated expectations). The prefix exceeded uniform in two of three pools from one collector. Under exchangeability of outcome labels across ranks, an uninformative score also matches uniform in expectation. Physical idling and hovering remain untested.
+
+The corresponding duration intervention in the later 24 DoorKey pools yielded 0.323, 0.327 and 0.327 success--timeout comparisons under concentrated waits for full, first and last scoring, respectively (128 queries per pool, uniform 0.975). Thus the DoorKey deficit survived both windows. The two tasks support distinct conclusions about command representation and the portion of an episode scored.
+
+
+\section{Reproducibility materials}
+
+
+The additional acquisition checks are retrospective.
+
+The study records include the protocols, code, notebooks and compact result tables. The score audit reads the original replay shards; the first primary pool supplies Figure~\ref{fig:audit}. The later uniform comparisons are in the uniform replication per-arm table. Pool-level estimates and the analysis chronology permit verification of the contrasts without fitting a new policy.
+
+\end{document}

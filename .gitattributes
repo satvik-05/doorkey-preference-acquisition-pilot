@@ -1,3 +1,4 @@
 FOLLOWUP_PROTOCOL_20261124.md -text
 ENTROPY_GRID_PROTOCOL_20261124.md -text
 *.pdf binary
+lift_replication/sealed_calibration/*.json -text

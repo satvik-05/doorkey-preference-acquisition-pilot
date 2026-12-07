@@ -1,0 +1,22 @@
+{
+  "episodes": 1500,
+  "successes": 316,
+  "commands": 225000,
+  "within_sign_range_above_01": 1500,
+  "gripper_quantiles": [
+    -1.0,
+    -0.9695682287216186,
+    -0.5317126512527466,
+    0.9134970784187317,
+    1.0
+  ],
+  "fields": [
+    "actions",
+    "dones",
+    "next_obs",
+    "obs",
+    "rewards",
+    "states"
+  ],
+  "sha256": "9bd683657eefc5c9fc0c8a1eee01d4a47e234395f15f59cd759e5001eee35a71"
+}
